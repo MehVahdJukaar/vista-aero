@@ -3,6 +3,7 @@ package net.mehvahdjukaar.vista_aero;
 import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -32,9 +33,12 @@ public class VistaAero {
             RegHelper.registerBlockEntityType(res("video_cable_connector"),
                     VideoCableConnectorBlockEntity::new, VIDEO_CABLE_CONNECTOR);
 
+    public static final Supplier<Item> VIDEO_CABLE = RegHelper.registerItem(res("video_cable"),
+            () -> new Item(new Item.Properties()));
+
     public VistaAero() {
         //TODO: dedicated vista tab
         RegHelper.addItemsToTabsRegistration(event ->
-                event.add(CreativeModeTabs.REDSTONE_BLOCKS, VIDEO_CABLE_CONNECTOR.get()));
+                event.add(CreativeModeTabs.REDSTONE_BLOCKS, VIDEO_CABLE_CONNECTOR.get(), VIDEO_CABLE.get()));
     }
 }
