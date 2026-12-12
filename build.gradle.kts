@@ -1,0 +1,23 @@
+plugins {
+    id("com.possible-triangle.neoforge")
+}
+
+val moonlight_version: String by extra
+
+dependencies {
+    modImplementation("net.mehvahdjukaar:moonlight-neoforge:${moonlight_version}")
+    modCompileOnly("maven.modrinth:sable:fg9dTRz9") // 2.0.6
+    modCompileOnly("dev.simulated_team.simulated:simulated-neoforge-1.21.1:1.3.2") { isTransitive = false }
+    modCompileOnly("maven.modrinth:create:UjX6dr61") // 6.0.10
+    compileOnly("net.createmod.ponder:ponder-neoforge:1.0.87+mc1.21.1") { isTransitive = false }
+    compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:1.0.6")
+    compileOnly("dev.engine-room.flywheel:flywheel-neoforge-1.21.1:1.0.6") { isTransitive = false }
+    compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:1.6.0")
+}
+
+//or it would publish on vistas page
+upload {
+    forEach {
+        projectId.set(null as String?)
+    }
+}
