@@ -209,7 +209,7 @@ public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnect
         pointB.fma(influence, normalB, this.controlPointB);
 
         final double len = pointA.distance(pointB);
-        final int initialPointCount = Mth.clamp(Mth.ceil(len), 5, 8);
+        final int initialPointCount = Mth.ceil(len * 8) + 8;
         for (int i = 0; i <= initialPointCount; i++) {
             final double t = (double) i / initialPointCount;
             pointA.lerp(this.controlPointA, t, this.segmentALerp);
@@ -277,15 +277,15 @@ public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnect
         this.vert(ms, a, endPos.add(this.endLeft, this.vertex).add(this.endUp), color, 10 / 16f, uvEnd * uvScale, this.endUp, light);
         this.vert(ms, a, startPos.add(this.startLeft, this.vertex).add(this.startUp), color, 10 / 16f, uvStart * uvScale, this.startUp, light);
 
-        this.vert(ms, a, startPos.sub(this.startLeft, this.vertex).sub(this.startUp), color, 2 / 16f, uvStart * uvScale, startRight, light);
-        this.vert(ms, a, endPos.sub(this.endLeft, this.vertex).sub(this.endUp), color, 2 / 16f, uvEnd * uvScale, endRight, light);
-        this.vert(ms, a, endPos.sub(this.endLeft, this.vertex).add(this.endUp), color, 3 / 16f, uvEnd * uvScale, endRight, light);
-        this.vert(ms, a, startPos.sub(this.startLeft, this.vertex).add(this.startUp), color, 3 / 16f, uvStart * uvScale, startRight, light);
+        this.vert(ms, a, startPos.sub(this.startLeft, this.vertex).sub(this.startUp), color, 0.0f, uvStart * uvScale, startRight, light);
+        this.vert(ms, a, endPos.sub(this.endLeft, this.vertex).sub(this.endUp), color, 0.0f, uvEnd * uvScale, endRight, light);
+        this.vert(ms, a, endPos.sub(this.endLeft, this.vertex).add(this.endUp), color, 1 / 16f, uvEnd * uvScale, endRight, light);
+        this.vert(ms, a, startPos.sub(this.startLeft, this.vertex).add(this.startUp), color, 1 / 16f, uvStart * uvScale, startRight, light);
 
-        this.vert(ms, a, startPos.add(this.startLeft, this.vertex).add(this.startUp), color, 0.0f, uvStart * uvScale, this.startLeft, light);
-        this.vert(ms, a, endPos.add(this.endLeft, this.vertex).add(this.endUp), color, 0.0f, uvEnd * uvScale, this.endLeft, light);
-        this.vert(ms, a, endPos.add(this.endLeft, this.vertex).sub(this.endUp), color, 1 / 16f, uvEnd * uvScale, this.endLeft, light);
-        this.vert(ms, a, startPos.add(this.startLeft, this.vertex).sub(this.startUp), color, 1 / 16f, uvStart * uvScale, this.startLeft, light);
+        this.vert(ms, a, startPos.add(this.startLeft, this.vertex).add(this.startUp), color, 2 / 16f, uvStart * uvScale, this.startLeft, light);
+        this.vert(ms, a, endPos.add(this.endLeft, this.vertex).add(this.endUp), color, 2 / 16f, uvEnd * uvScale, this.endLeft, light);
+        this.vert(ms, a, endPos.add(this.endLeft, this.vertex).sub(this.endUp), color, 3 / 16f, uvEnd * uvScale, this.endLeft, light);
+        this.vert(ms, a, startPos.add(this.startLeft, this.vertex).sub(this.startUp), color, 3 / 16f, uvStart * uvScale, this.startLeft, light);
     }
 
     private void vert(final PoseStack ms, final VertexConsumer a, final Vector3dc pos, final int color, final float u1, final float v1, final Vector3dc normal, final int light) {
