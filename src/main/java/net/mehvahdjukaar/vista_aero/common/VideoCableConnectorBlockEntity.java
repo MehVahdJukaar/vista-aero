@@ -1,11 +1,9 @@
 package net.mehvahdjukaar.vista_aero.common;
 
-import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -13,8 +11,9 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3d;
 
 import java.util.UUID;
 
@@ -30,17 +29,31 @@ public class VideoCableConnectorBlockEntity extends BlockEntity {
         super(VistaAero.VIDEO_CABLE_CONNECTOR_TILE.get(), pos, state);
     }
 
-    public Vector3d getCenter() {
-        final BlockState state = this.getBlockState();
+    public Vec3 getPlugDir(int plug) {
+        BlockState state = this.getBlockState();
+        Direction dir = state.getValue(VideoCableConnectorBlock.FACE) == AttachFace.WALL ?
+                Direction.DOWN : state.getValue(VideoCableConnectorBlock.FACING);
+        if (plug == 1) dir = dir.getOpposite();
+        return Vec3.atLowerCornerOf(dir.getNormal());
+    }
 
-        final Direction facing = VideoCableConnectorBlock.getFacing(state);
-        final Vec3i facingVec = facing.getNormal();
+    public Vec3 getNormal() {
+        return Vec3.atLowerCornerOf(VideoCableConnectorBlock.getFacing(this.getBlockState()).getNormal());
+    }
 
-        double scale = 0.5 - 5.0 / 16.0;
-        return JOMLConversion.atCenterOf(this.worldPosition)
-                .sub(facingVec.getX() * scale,
-                        facingVec.getY() * scale,
-                        facingVec.getZ() * scale);
+    public Vec3 getAttachmentPoint(int plug) {
+        return Vec3.atCenterOf(worldPosition)
+                .add(this.getNormal().scale(-0.28125))
+                .add(this.getPlugDir(plug).scale(0.125));
+    }
+
+    public int getPickedPlug(Vec3 hit) {
+        Vec3 offset = hit.subtract(Vec3.atCenterOf(worldPosition));
+        int picked = 0;
+        for (int i = 1; i < 2; i++) {
+            if (offset.dot(this.getPlugDir(i)) > offset.dot(this.getPlugDir(picked))) picked = i;
+        }
+        return picked;
     }
 
     @Override

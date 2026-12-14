@@ -3,14 +3,13 @@ package net.mehvahdjukaar.vista_aero.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.ryanhcode.sable.Sable;
-import dev.ryanhcode.sable.api.math.OrientedBoundingBox3d;
 import dev.ryanhcode.sable.api.sublevel.ClientSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.mehvahdjukaar.vista_aero.common.VideoCableConnectorBlock;
+import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.mehvahdjukaar.vista_aero.common.VideoCableConnectorBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -19,23 +18,23 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.*;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3d;
+import org.joml.Quaternionf;
+import org.joml.Vector3d;
+import org.joml.Vector3dc;
 
-import java.lang.Math;
 import java.util.List;
 import java.util.UUID;
 
 //cloned from aero spring sources
 public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnectorBlockEntity> {
 
-    //TODO: texture
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("simulated", "textures/block/spring/small_spring.png");
+    private static final ResourceLocation TEXTURE = VistaAero.res("textures/block/video_cable.png");
 
     private final Vector3d controlPointA = new Vector3d();
     private final Vector3d controlPointB = new Vector3d();
@@ -63,7 +62,6 @@ public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnect
             return;
         }
 
-        final BlockState state = be.getBlockState();
         final VertexConsumer buffer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
 
         ps.pushPose();
@@ -78,28 +76,31 @@ public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnect
 
         final BlockPos blockPos = be.getBlockPos();
 
-        final Vector3dc center = be.getCenter();
-        final Vector3d otherCenter = other.getCenter();
-
-        final Direction facing = VideoCableConnectorBlock.getFacing(state);
-        final Direction otherFacing = VideoCableConnectorBlock.getFacing(other.getBlockState());
-        final Vector3dc normalA = JOMLConversion.atLowerCornerOf(facing.getNormal());
-        final Vector3d normalB = JOMLConversion.atLowerCornerOf(otherFacing.getNormal());
-
-        ps.translate(center.x() - (blockPos.getX()), center.y() - (blockPos.getY()), center.z() - (blockPos.getZ()));
-
         final double PI2 = Math.PI / 2.0;
-        final double PI4 = PI2 / 2.0;
         final Pose3dc renderPose = subLevel != null ? subLevel.renderPose() : null;
         final Pose3dc otherRenderPose = otherSubLevel != null ? otherSubLevel.renderPose() : null;
 
+        final int slot = be.getPickedPlug(toLocal(other.getBlockPos().getCenter(), otherRenderPose, renderPose));
+        final int otherSlot = other.getPickedPlug(toLocal(blockPos.getCenter(), renderPose, otherRenderPose));
+
+        final Vector3dc center = JOMLConversion.toJOML(be.getAttachmentPoint(slot));
+        final Vector3d otherCenter = JOMLConversion.toJOML(other.getAttachmentPoint(otherSlot));
+
+        final Vector3dc normalA = JOMLConversion.toJOML(be.getPlugDir(slot));
+        final Vector3d normalB = JOMLConversion.toJOML(other.getPlugDir(otherSlot));
+        final Vector3d otherUp = JOMLConversion.toJOML(other.getNormal());
+
+        ps.translate(center.x() - (blockPos.getX()), center.y() - (blockPos.getY()), center.z() - (blockPos.getZ()));
+
         if (otherRenderPose != null) {
             otherRenderPose.transformNormal(normalB);
+            otherRenderPose.transformNormal(otherUp);
             otherRenderPose.transformPosition(otherCenter);
         }
 
         if (renderPose != null) {
             renderPose.transformNormalInverse(normalB);
+            renderPose.transformNormalInverse(otherUp);
             renderPose.transformPositionInverse(otherCenter);
         }
 
@@ -117,7 +118,7 @@ public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnect
 
         final Vector3d pointNormal = new Vector3d();
 
-        final Vector3d startUpDir = JOMLConversion.toJOML(this.getUpDirection(be, otherCenter.sub(center, new Vector3d())));
+        final Vector3d startUpDir = JOMLConversion.toJOML(be.getNormal());
 
         pointNormal.set(splinePoints.getFirst().normal);
 
@@ -140,29 +141,14 @@ public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnect
             );
         }
 
-        // we derive the twist we need to land at an increment of 90deg final twist
-        final Quaterniond orientation = new Quaterniond();
-
-        final Quaterniondc orientation1 = renderPose != null ? renderPose.orientation() : JOMLConversion.QUAT_IDENTITY;
-        final Quaterniondc orientation2 = otherRenderPose != null ? otherRenderPose.orientation() : JOMLConversion.QUAT_IDENTITY;
-
-        final Quaterniond blockOrientation1 = new Quaterniond(facing.getRotation());
-        final Quaterniond blockOrientation2 = new Quaterniond(otherFacing.getRotation());
-        blockOrientation2.premul(orientation2).premul(orientation1.conjugate(new Quaterniond()));
-
-        final Quaterniond relativeBlockOrientation = new Quaterniond(blockOrientation1).div(blockOrientation2);
-
-        orientation.mul(new Quaterniond(relativeBlockOrientation));
-        orientation.mul(matrix.getNormalizedRotation(new Quaterniond()));
-
-        // not sure how this happens. but we chillin
-        if (Math.abs(OrientedBoundingBox3d.UP.dot(new Vector3d(orientation.x(), orientation.y(), orientation.z()))) < 1e-5) {
-            orientation.rotateLocalX(Math.PI);
+        final Vector3dc endUpDir = matrix.getColumn(0, new Vector3d());
+        final Vector3dc endTangent = matrix.getColumn(1, new Vector3d());
+        double twist = Math.atan2(endUpDir.cross(otherUp, new Vector3d()).dot(endTangent), endUpDir.dot(otherUp));
+        if (twist > PI2) {
+            twist -= Math.PI;
+        } else if (twist < -PI2) {
+            twist += Math.PI;
         }
-
-        final double d = OrientedBoundingBox3d.UP.dot(new Vector3d(orientation.x(), orientation.y(), orientation.z()));
-        final double deg = 2.0 * Math.atan2(-d, orientation.w());
-        final double twist = Math.floor((deg + PI4) / PI2) * PI2 - deg;
 
         final float uvScale = 1;
         double runningSpringLength = 0.0;
@@ -182,15 +168,15 @@ public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnect
             matrix.rotateLocal(
                     getQuaternionfFromVectorRotation(point.normal, nextPoint.normal)
             );
-            matrix.rotateY(-twist / (totalPoints - 1));
+            matrix.rotateY(twist / (totalPoints - 1));
 
             final Vector3dc nextUpDir = matrix.getColumn(0, new Vector3d());
 
             final double length = point.point.distance(nextPoint.point);
 
-            final float width = 3.0f;
+            final float width = 4.0f;
 
-            final float textureWidth = 16.0f;
+            final float thickness = 1.0f;
 
             this.renderSegment(ps,
                     point.normal,
@@ -199,50 +185,17 @@ public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnect
                     nextUpDir,
                     point.point,
                     nextPoint.point,
-                    false,
                     (float) runningSpringLength * uvScale,
                     (float) (runningSpringLength + length) * uvScale,
                     light,
                     color,
                     buffer,
                     width,
-                    textureWidth);
-
-            // render inside
-            this.renderSegment(ps,
-                    point.normal.negate(new Vector3d()),
-                    nextPoint.normal.negate(new Vector3d()),
-                    upDir.negate(new Vector3d()),
-                    nextUpDir.negate(new Vector3d()),
-                    point.point,
-                    nextPoint.point,
-                    true,
-                    0.0f - (float) runningSpringLength * uvScale,
-                    0.0f - (float) (runningSpringLength + length) * uvScale,
-                    light,
-                    color,
-                    buffer,
-                    width,
-                    textureWidth);
+                    thickness);
             runningSpringLength += length;
         }
 
         ps.popPose();
-    }
-
-    private Vec3 getUpDirection(final VideoCableConnectorBlockEntity be, final Vector3dc directionToSpring) {
-        final Direction facing = VideoCableConnectorBlock.getFacing(be.getBlockState());
-
-        final Vec3 normal = Vec3.atLowerCornerOf(facing.getNormal());
-        final double dot = directionToSpring.dot(normal.x, normal.y, normal.z);
-        final Vector3d dir = directionToSpring.sub(normal.x * dot, normal.y * dot, normal.z * dot, new Vector3d());
-
-        if (dir.lengthSquared() < 1e-6) {
-            // default to north or up if we're in a configuration where we can't pick anything
-            return facing.getAxis().isHorizontal() ? new Vec3(0, 1, 0) : new Vec3(0, 0, -1);
-        }
-
-        return Vec3.atLowerCornerOf(Direction.getNearest(dir.x, dir.y, dir.z).getOpposite().getNormal());
     }
 
     /**
@@ -290,51 +243,49 @@ public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnect
                                final Vector3dc inputEndUp,
                                final Vector3dc startPos,
                                final Vector3dc endPos,
-                               final boolean second,
                                final float uvStart,
                                final float uvEnd,
                                final int light,
                                final int color,
                                final VertexConsumer a,
                                final float width,
-                               final float textureWidth) {
+                               final float thickness) {
         inputStartUp.cross(startDirection, this.startLeft).normalize();
         inputEndUp.cross(endDirection, this.endLeft).normalize();
 
-        final float texW = width / textureWidth;
         final double scale = width / 16.0 / 2.0;
+        final double upScale = thickness / 16.0 / 2.0;
 
         this.startLeft.mul(scale);
-        inputStartUp.mul(scale, this.startUp);
+        inputStartUp.mul(upScale, this.startUp);
         this.endLeft.mul(scale);
-        inputEndUp.mul(scale, this.endUp);
+        inputEndUp.mul(upScale, this.endUp);
 
         final Vector3d startDown = this.startUp.negate(new Vector3d());
         final Vector3d endDown = this.endUp.negate(new Vector3d());
         final Vector3d startRight = this.startLeft.negate(new Vector3d());
         final Vector3d endRight = this.endLeft.negate(new Vector3d());
 
-        final float uvScale = 16.0f / textureWidth;
-        final float uvXOffset = second ? width / textureWidth : 0.0f;
-        this.vert(ms, a, startPos.add(this.startLeft, this.vertex).sub(this.startUp), color, 0.0f + uvXOffset, uvStart * uvScale, startDown, light);
-        this.vert(ms, a, endPos.add(this.endLeft, this.vertex).sub(this.endUp), color, 0.0f + uvXOffset, uvEnd * uvScale, endDown, light);
-        this.vert(ms, a, endPos.sub(this.endLeft, this.vertex).sub(this.endUp), color, texW + uvXOffset, uvEnd * uvScale, endDown, light);
-        this.vert(ms, a, startPos.sub(this.startLeft, this.vertex).sub(this.startUp), color, texW + uvXOffset, uvStart * uvScale, startDown, light);
+        final float uvScale = 1;
+        this.vert(ms, a, startPos.add(this.startLeft, this.vertex).sub(this.startUp), color, 6 / 16f, uvStart * uvScale, startDown, light);
+        this.vert(ms, a, endPos.add(this.endLeft, this.vertex).sub(this.endUp), color, 6 / 16f, uvEnd * uvScale, endDown, light);
+        this.vert(ms, a, endPos.sub(this.endLeft, this.vertex).sub(this.endUp), color, 10 / 16f, uvEnd * uvScale, endDown, light);
+        this.vert(ms, a, startPos.sub(this.startLeft, this.vertex).sub(this.startUp), color, 10 / 16f, uvStart * uvScale, startDown, light);
 
-        this.vert(ms, a, startPos.sub(this.startLeft, this.vertex).add(this.startUp), color, 0.0f + uvXOffset, uvStart * uvScale, this.startUp, light);
-        this.vert(ms, a, endPos.sub(this.endLeft, this.vertex).add(this.endUp), color, 0.0f + uvXOffset, uvEnd * uvScale, this.endUp, light);
-        this.vert(ms, a, endPos.add(this.endLeft, this.vertex).add(this.endUp), color, texW + uvXOffset, uvEnd * uvScale, this.endUp, light);
-        this.vert(ms, a, startPos.add(this.startLeft, this.vertex).add(this.startUp), color, texW + uvXOffset, uvStart * uvScale, this.startUp, light);
+        this.vert(ms, a, startPos.sub(this.startLeft, this.vertex).add(this.startUp), color, 6 / 16f, uvStart * uvScale, this.startUp, light);
+        this.vert(ms, a, endPos.sub(this.endLeft, this.vertex).add(this.endUp), color, 6 / 16f, uvEnd * uvScale, this.endUp, light);
+        this.vert(ms, a, endPos.add(this.endLeft, this.vertex).add(this.endUp), color, 10 / 16f, uvEnd * uvScale, this.endUp, light);
+        this.vert(ms, a, startPos.add(this.startLeft, this.vertex).add(this.startUp), color, 10 / 16f, uvStart * uvScale, this.startUp, light);
 
-        this.vert(ms, a, startPos.sub(this.startLeft, this.vertex).sub(this.startUp), color, 0.0f + uvXOffset, uvStart * uvScale, startRight, light);
-        this.vert(ms, a, endPos.sub(this.endLeft, this.vertex).sub(this.endUp), color, 0.0f + uvXOffset, uvEnd * uvScale, endRight, light);
-        this.vert(ms, a, endPos.sub(this.endLeft, this.vertex).add(this.endUp), color, texW + uvXOffset, uvEnd * uvScale, endRight, light);
-        this.vert(ms, a, startPos.sub(this.startLeft, this.vertex).add(this.startUp), color, texW + uvXOffset, uvStart * uvScale, startRight, light);
+        this.vert(ms, a, startPos.sub(this.startLeft, this.vertex).sub(this.startUp), color, 2 / 16f, uvStart * uvScale, startRight, light);
+        this.vert(ms, a, endPos.sub(this.endLeft, this.vertex).sub(this.endUp), color, 2 / 16f, uvEnd * uvScale, endRight, light);
+        this.vert(ms, a, endPos.sub(this.endLeft, this.vertex).add(this.endUp), color, 3 / 16f, uvEnd * uvScale, endRight, light);
+        this.vert(ms, a, startPos.sub(this.startLeft, this.vertex).add(this.startUp), color, 3 / 16f, uvStart * uvScale, startRight, light);
 
-        this.vert(ms, a, startPos.add(this.startLeft, this.vertex).add(this.startUp), color, 0.0f + uvXOffset, uvStart * uvScale, this.startLeft, light);
-        this.vert(ms, a, endPos.add(this.endLeft, this.vertex).add(this.endUp), color, 0.0f + uvXOffset, uvEnd * uvScale, this.endLeft, light);
-        this.vert(ms, a, endPos.add(this.endLeft, this.vertex).sub(this.endUp), color, texW + uvXOffset, uvEnd * uvScale, this.endLeft, light);
-        this.vert(ms, a, startPos.add(this.startLeft, this.vertex).sub(this.startUp), color, texW + uvXOffset, uvStart * uvScale, this.startLeft, light);
+        this.vert(ms, a, startPos.add(this.startLeft, this.vertex).add(this.startUp), color, 0.0f, uvStart * uvScale, this.startLeft, light);
+        this.vert(ms, a, endPos.add(this.endLeft, this.vertex).add(this.endUp), color, 0.0f, uvEnd * uvScale, this.endLeft, light);
+        this.vert(ms, a, endPos.add(this.endLeft, this.vertex).sub(this.endUp), color, 1 / 16f, uvEnd * uvScale, this.endLeft, light);
+        this.vert(ms, a, startPos.add(this.startLeft, this.vertex).sub(this.startUp), color, 1 / 16f, uvStart * uvScale, this.startLeft, light);
     }
 
     private void vert(final PoseStack ms, final VertexConsumer a, final Vector3dc pos, final int color, final float u1, final float v1, final Vector3dc normal, final int light) {
@@ -345,6 +296,12 @@ public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnect
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(light)
                 .setNormal(ms.last(), (float) this.normalizedNormal.x(), (float) this.normalizedNormal.y(), (float) this.normalizedNormal.z());
+    }
+
+    private static Vec3 toLocal(Vec3 pos, @Nullable Pose3dc from, @Nullable Pose3dc to) {
+        if (from != null) pos = from.transformPosition(pos);
+        if (to != null) pos = to.transformPositionInverse(pos);
+        return pos;
     }
 
     private static Quaternionf getQuaternionfFromVectorRotation(final Vector3dc start, final Vector3dc end) {
