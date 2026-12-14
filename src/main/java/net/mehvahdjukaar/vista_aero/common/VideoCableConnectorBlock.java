@@ -1,10 +1,12 @@
-package net.mehvahdjukaar.vista_aero;
+package net.mehvahdjukaar.vista_aero.common;
 
 import com.mojang.serialization.MapCodec;
 import net.mehvahdjukaar.moonlight.api.util.math.MthUtils;
+import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -61,6 +63,23 @@ public class VideoCableConnectorBlock extends FaceAttachedHorizontalDirectionalB
             case WEST -> SHAPE_WEST;
             case EAST -> SHAPE_EAST;
         };
+    }
+
+    public static Direction getFacing(BlockState state) {
+        return getConnectedDirection(state);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if ((!state.is(newState.getBlock())) && level.getBlockEntity(pos) instanceof VideoCableConnectorBlockEntity be) {
+            VideoCableConnectorBlockEntity other = be.getPairedSpring();
+            if (other != null) {
+                other.setPartnerPos(null, null);
+                //other.setChanged();
+                popResource(level, pos, VistaAero.VIDEO_CABLE.get().getDefaultInstance());
+            }
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @Override
