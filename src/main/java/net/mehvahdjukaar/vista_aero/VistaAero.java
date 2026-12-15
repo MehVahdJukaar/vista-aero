@@ -3,10 +3,11 @@ package net.mehvahdjukaar.vista_aero;
 import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
 import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
+import net.mehvahdjukaar.vista_aero.client.AntennaWaveParticle;
 import net.mehvahdjukaar.vista_aero.client.VideoCableRenderer;
-import net.mehvahdjukaar.vista_aero.common.VideoCableConnectorBlock;
-import net.mehvahdjukaar.vista_aero.common.VideoCableConnectorBlockEntity;
-import net.mehvahdjukaar.vista_aero.common.VideoCableItem;
+import net.mehvahdjukaar.vista_aero.common.*;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -42,14 +43,32 @@ public class VistaAero {
     public static final Supplier<Item> VIDEO_CABLE = RegHelper.registerItem(res("video_cable"),
             () -> new VideoCableItem(new Item.Properties()));
 
+    public static final Supplier<Block> BROADCAST_ANTENNA = RegHelper.registerBlockWithItem(res("broadcast_antenna"),
+            () -> new BroadcastAntennaBlock(Block.Properties.of()
+                    .sound(SoundType.COPPER)
+                    .mapColor(MapColor.METAL)
+                    .noOcclusion()
+                    .strength(1.5f)));
+
+    public static final Supplier<BlockEntityType<BroadcastAntennaBlockEntity>> BROADCAST_ANTENNA_TILE =
+            RegHelper.registerBlockEntityType(res("broadcast_antenna"),
+                    BroadcastAntennaBlockEntity::new, BROADCAST_ANTENNA);
+
+    public static final Supplier<SimpleParticleType> ANTENNA_WAVE = RegHelper.registerParticle(res("antenna_wave"));
+
     public VistaAero() {
         //TODO: dedicated vista tab
         RegHelper.addItemsToTabsRegistration(event ->
-                event.add(CreativeModeTabs.REDSTONE_BLOCKS, VIDEO_CABLE_CONNECTOR.get(), VIDEO_CABLE.get()));
+                event.add(CreativeModeTabs.REDSTONE_BLOCKS, VIDEO_CABLE_CONNECTOR.get(), VIDEO_CABLE.get(),
+                        BROADCAST_ANTENNA.get()));
 
         if (PlatHelper.getPhysicalSide().isClient()) {
             ClientHelper.addBlockEntityRenderersRegistration(e ->
                     e.register(VIDEO_CABLE_CONNECTOR_TILE.get(), VideoCableRenderer::new));
+            ClientHelper.addParticleRegistration(e ->
+                    e.register(ANTENNA_WAVE.get(), AntennaWaveParticle.Factory::new));
+            ClientHelper.addClientSetup(() ->
+                    ClientHelper.registerRenderType(BROADCAST_ANTENNA.get(), RenderType.cutout()));
         }
     }
 }

@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "vista_aero:block/broadcast_antenna_dish",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "vista_aero:block/broadcast_antenna_dish",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "vista_aero:block/broadcast_antenna_dish",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "vista_aero:block/broadcast_antenna_dish",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "vista_aero:block/broadcast_antenna_dish"
+    },
+    "facing=west": {
+      "model": "vista_aero:block/broadcast_antenna_dish",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

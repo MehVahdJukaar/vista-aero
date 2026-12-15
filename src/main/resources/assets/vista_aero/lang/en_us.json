@@ -1,4 +1,5 @@
 {
   "block.vista_aero.video_cable_connector": "Video Cable Connector",
-  "item.vista_aero.video_cable": "Video Cable"
+  "item.vista_aero.video_cable": "Video Cable",
+  "block.vista_aero.broadcast_antenna": "Broadcast Antenna"
 }
