@@ -19,16 +19,14 @@ import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.EnumMap;
+
 public class VideoCableConnectorBlock extends FaceAttachedHorizontalDirectionalBlock implements EntityBlock {
 
     public static final MapCodec<VideoCableConnectorBlock> CODEC = simpleCodec(VideoCableConnectorBlock::new);
 
-    private static final VoxelShape SHAPE_NORTH = Block.box(4, 4, 11, 12, 12, 16);
-    private static final VoxelShape SHAPE_SOUTH = MthUtils.rotateVoxelShape(SHAPE_NORTH, Direction.SOUTH);
-    private static final VoxelShape SHAPE_WEST = MthUtils.rotateVoxelShape(SHAPE_NORTH, Direction.WEST);
-    private static final VoxelShape SHAPE_EAST = MthUtils.rotateVoxelShape(SHAPE_NORTH, Direction.EAST);
-    private static final VoxelShape SHAPE_UP = MthUtils.rotateVoxelShape(SHAPE_NORTH, Direction.UP);
-    private static final VoxelShape SHAPE_DOWN = MthUtils.rotateVoxelShape(SHAPE_NORTH, Direction.DOWN);
+    private static final EnumMap<Direction, VoxelShape> SHAPES = MthUtils.getAllRotatedVoxelShapes(
+            Block.box(4, 4, 11, 12, 12, 16));
 
     public VideoCableConnectorBlock(Properties properties) {
         super(properties);
@@ -56,14 +54,7 @@ public class VideoCableConnectorBlock extends FaceAttachedHorizontalDirectionalB
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return switch (getConnectedDirection(state)) {
-            case UP -> SHAPE_UP;
-            case DOWN -> SHAPE_DOWN;
-            case NORTH -> SHAPE_NORTH;
-            case SOUTH -> SHAPE_SOUTH;
-            case WEST -> SHAPE_WEST;
-            case EAST -> SHAPE_EAST;
-        };
+        return SHAPES.get(getConnectedDirection(state));
     }
 
     public static Direction getFacing(BlockState state) {
