@@ -3,15 +3,12 @@ package net.mehvahdjukaar.vista_aero.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.ryanhcode.sable.Sable;
-import dev.ryanhcode.sable.api.sublevel.ClientSubLevelContainer;
-import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.mehvahdjukaar.vista_aero.common.VideoCableConnectorBlockEntity;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -22,14 +19,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3d;
 import org.joml.Quaternionf;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
 import java.util.List;
-import java.util.UUID;
 
 //cloned from aero spring sources
 public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnectorBlockEntity> {
@@ -53,25 +48,28 @@ public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnect
 
     @Override
     public void render(final VideoCableConnectorBlockEntity be, final float partialTicks, final PoseStack ps, final MultiBufferSource bufferSource, final int light, final int overlay) {
-        if (!be.isController()) {
-            return;
-        }
+        BlockPos pos = be.getBlockPos();
+        for (int slot = 0; slot < 2; slot++) {
+            BlockPos p = be.getLink(slot);
+            //only one of the two draws it
+            if (p == null || pos.asLong() > p.asLong()) {
+                continue;
+            }
+            if (!(be.getLevel().getBlockEntity(p) instanceof VideoCableConnectorBlockEntity other)) continue;
+            int otherSlot = other.getPlug(pos);
+            if (otherSlot == -1) continue;
 
-        final VideoCableConnectorBlockEntity other = be.getPairedSpring();
-        if (other == null) {
-            return;
+            this.renderCable(be, slot, other, otherSlot, ps, bufferSource, light);
         }
+    }
 
+    private void renderCable(final VideoCableConnectorBlockEntity be, final int slot, final VideoCableConnectorBlockEntity other, final int otherSlot,
+                             final PoseStack ps, final MultiBufferSource bufferSource, final int light) {
         final VertexConsumer buffer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
 
         ps.pushPose();
 
-        final Minecraft minecraft = Minecraft.getInstance();
-        final ClientSubLevelContainer container = SubLevelContainer.getContainer(minecraft.level);
-        assert container != null;
-
-        final UUID otherSubLevelID = be.getPartnerSubLevelID();
-        final ClientSubLevel otherSubLevel = otherSubLevelID != null ? (ClientSubLevel) container.getSubLevel(otherSubLevelID) : null;
+        final ClientSubLevel otherSubLevel = Sable.HELPER.getContainingClient(other);
         final ClientSubLevel subLevel = Sable.HELPER.getContainingClient(be);
 
         final BlockPos blockPos = be.getBlockPos();
@@ -79,9 +77,6 @@ public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnect
         final double PI2 = Math.PI / 2.0;
         final Pose3dc renderPose = subLevel != null ? subLevel.renderPose() : null;
         final Pose3dc otherRenderPose = otherSubLevel != null ? otherSubLevel.renderPose() : null;
-
-        final int slot = be.getPickedPlug(toLocal(other.getBlockPos().getCenter(), otherRenderPose, renderPose));
-        final int otherSlot = other.getPickedPlug(toLocal(blockPos.getCenter(), renderPose, otherRenderPose));
 
         final Vector3dc center = JOMLConversion.toJOML(be.getAttachmentPoint(slot));
         final Vector3d otherCenter = JOMLConversion.toJOML(other.getAttachmentPoint(otherSlot));
@@ -111,7 +106,7 @@ public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnect
                 otherCenter.sub(center, new Vector3d()),
                 normalA,
                 normalB,
-                center.distance(otherCenter) / 3.0 + 0.25
+                VideoCableConnectorBlockEntity.getHandleLength(center.distance(otherCenter))
         );
 
         final int totalPoints = splinePoints.size();
@@ -296,12 +291,6 @@ public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnect
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(light)
                 .setNormal(ms.last(), (float) this.normalizedNormal.x(), (float) this.normalizedNormal.y(), (float) this.normalizedNormal.z());
-    }
-
-    private static Vec3 toLocal(Vec3 pos, @Nullable Pose3dc from, @Nullable Pose3dc to) {
-        if (from != null) pos = from.transformPosition(pos);
-        if (to != null) pos = to.transformPositionInverse(pos);
-        return pos;
     }
 
     private static Quaternionf getQuaternionfFromVectorRotation(final Vector3dc start, final Vector3dc end) {

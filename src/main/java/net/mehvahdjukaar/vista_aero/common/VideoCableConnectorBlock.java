@@ -5,6 +5,7 @@ import net.mehvahdjukaar.moonlight.api.util.math.MthUtils;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -72,11 +73,9 @@ public class VideoCableConnectorBlock extends FaceAttachedHorizontalDirectionalB
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if ((!state.is(newState.getBlock())) && level.getBlockEntity(pos) instanceof VideoCableConnectorBlockEntity be) {
-            VideoCableConnectorBlockEntity other = be.getPairedSpring();
-            if (other != null) {
-                other.setPartnerPos(null, null);
-                //other.setChanged();
-                popResource(level, pos, VistaAero.VIDEO_CABLE.get().getDefaultInstance());
+            int cut = be.unlinkAll();
+            if (cut > 0) {
+                popResource(level, pos, new ItemStack(VistaAero.VIDEO_CABLE.get(), cut));
             }
         }
         super.onRemove(state, level, pos, newState, movedByPiston);

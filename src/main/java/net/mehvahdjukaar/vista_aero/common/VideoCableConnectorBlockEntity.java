@@ -1,5 +1,6 @@
 package net.mehvahdjukaar.vista_aero.common;
 
+import dev.ryanhcode.sable.Sable;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,15 +16,14 @@ import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.UUID;
+import java.util.Arrays;
 
 //all this is ripped from spring code
 public class VideoCableConnectorBlockEntity extends BlockEntity {
+    private static final long EMPTY = Long.MAX_VALUE;
 
-    protected boolean isController;
-    protected BlockPos partnerPos;
-    @Nullable
-    private UUID partnerSubLevel;
+    //TODO: check sublevel
+    private final BlockPos[] plugs = new BlockPos[2];
 
     public VideoCableConnectorBlockEntity(BlockPos pos, BlockState state) {
         super(VistaAero.VIDEO_CABLE_CONNECTOR_TILE.get(), pos, state);
@@ -47,37 +47,147 @@ public class VideoCableConnectorBlockEntity extends BlockEntity {
                 .add(this.getPlugDir(plug).scale(0.125));
     }
 
-    public int getPickedPlug(Vec3 hit) {
-        Vec3 offset = hit.subtract(Vec3.atCenterOf(worldPosition));
-        int picked = 0;
-        for (int i = 1; i < 2; i++) {
-            if (offset.dot(this.getPlugDir(i)) > offset.dot(this.getPlugDir(picked))) picked = i;
+    public boolean isPlugFree(int plug) {
+        return plugs[plug] == null;
+    }
+
+    public boolean hasFreePlug() {
+        return this.isPlugFree(0) || this.isPlugFree(1);
+    }
+
+    //-1 if not linked to it
+    public int getPlug(BlockPos other) {
+        for (int i = 0; i < plugs.length; i++) {
+            if (other.equals(plugs[i])) return i;
         }
-        return picked;
+        return -1;
+    }
+
+    @Nullable
+    public BlockPos getLink(int plug) {
+        return plugs[plug];
+    }
+
+    public boolean canBendTo(int plug, VideoCableConnectorBlockEntity other, int otherPlug) {
+        Vec3 start = this.getWorldPlugPoint(plug);
+        Vec3 startDir = this.getWorldPlugDirection(plug);
+        Vec3 end = other.getWorldPlugPoint(otherPlug);
+        Vec3 endDir = other.getWorldPlugDirection(otherPlug);
+
+        //plug pointing away from the other one. bit of slack so side by side ones still connect
+        Vec3 dir = end.subtract(start).normalize();
+        if (startDir.dot(dir) < -0.2 || endDir.dot(dir) > 0.2) return false;
+
+        Vec3[] c = getBezier(start, startDir, end, endDir);
+        for (int i = 0; i <= 32; i++) {
+            double t = i / 32d;
+            double u = 1 - t;
+            Vec3 d1 = c[1].subtract(c[0]).scale(3 * u * u)
+                    .add(c[2].subtract(c[1]).scale(6 * u * t))
+                    .add(c[3].subtract(c[2]).scale(3 * t * t));
+            Vec3 d2 = c[2].subtract(c[1].scale(2)).add(c[0]).scale(6 * u)
+                    .add(c[3].subtract(c[2].scale(2)).add(c[1]).scale(6 * t));
+            double l = d1.length();
+            //curvature is |d1 x d2| / l^3, fails if bend radius goes under 1/8 of a block
+            if (l * l * l < 0.125 * d1.cross(d2).length()) return false;
+        }
+        return true;
+    }
+
+    public int @Nullable [] pickPlugs(VideoCableConnectorBlockEntity other) {
+        int[] best = null;
+        double max = -Double.MAX_VALUE;
+        for (int i = 0; i < plugs.length; i++) {
+            if (!this.isPlugFree(i)) continue;
+            for (int j = 0; j < other.plugs.length; j++) {
+                if (!other.isPlugFree(j) || !this.canBendTo(i, other, j)) continue;
+
+                //most facing pair wins
+                Vec3 dir = other.getWorldPlugPoint(j).subtract(this.getWorldPlugPoint(i)).normalize();
+                double d = this.getWorldPlugDirection(i).dot(dir) - other.getWorldPlugDirection(j).dot(dir);
+                if (d > max) {
+                    max = d;
+                    best = new int[]{i, j};
+                }
+            }
+        }
+        return best;
+    }
+
+    private Vec3 getWorldPlugPoint(int plug) {
+        return Sable.HELPER.projectOutOfSubLevel(level, this.getAttachmentPoint(plug));
+    }
+
+    private Vec3 getWorldPlugDirection(int plug) {
+        Vec3 tip = this.getAttachmentPoint(plug).add(this.getPlugDir(plug));
+        return Sable.HELPER.projectOutOfSubLevel(level, tip).subtract(this.getWorldPlugPoint(plug));
+    }
+
+    public static Vec3[] getBezier(Vec3 start, Vec3 startDir, Vec3 end, Vec3 endDir) {
+        double handle = getHandleLength(start.distanceTo(end));
+        return new Vec3[]{start, start.add(startDir.scale(handle)), end.add(endDir.scale(handle)), end};
+    }
+
+    public static double getHandleLength(double dist) {
+        return Math.min(dist / 5 + 0.25, dist / 3);
+    }
+
+    public void link(int plug, VideoCableConnectorBlockEntity other, int otherPlug) {
+        this.plugs[plug] = other.worldPosition;
+        other.plugs[otherPlug] = this.worldPosition;
+        this.sync();
+        other.sync();
+    }
+
+    private boolean replacePlug(BlockPos from, @Nullable BlockPos to) {
+        for (int i = 0; i < plugs.length; i++) {
+            if (from.equals(plugs[i])) {
+                plugs[i] = to;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    //returns how many cables got cut
+    public int unlinkAll() {
+        int count = 0;
+        for (int i = 0; i < plugs.length; i++) {
+            BlockPos p = plugs[i];
+            if (p == null) continue;
+            if (level.getBlockEntity(p) instanceof VideoCableConnectorBlockEntity other && other.replacePlug(worldPosition, null)) {
+                other.sync();
+            }
+            plugs[i] = null;
+            count++;
+        }
+        if (count > 0) this.sync();
+        return count;
+    }
+
+    private void sync() {
+        this.setChanged();
+        level.sendBlockUpdated(worldPosition, this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-
-        tag.putBoolean("Controller", this.isController);
-
-        if (this.partnerPos == null) return;
-
-        if (this.partnerSubLevel != null) {
-            tag.putUUID("GoalSubLevel", this.partnerSubLevel);
+        long[] saved = new long[plugs.length];
+        for (int i = 0; i < plugs.length; i++) {
+            saved[i] = plugs[i] == null ? EMPTY : plugs[i].asLong();
         }
-        tag.putLong("Goal", partnerPos.asLong());
+        tag.putLongArray("Plugs", saved);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-
-        this.isController = tag.getBoolean("Controller");
-
-        this.partnerSubLevel = tag.hasUUID("GoalSubLevel") ? tag.getUUID("GoalSubLevel") : null;
-        this.partnerPos = tag.contains("Goal") ? BlockPos.of(tag.getLong("Goal")) : null;
+        Arrays.fill(plugs, null);
+        long[] saved = tag.getLongArray("Plugs");
+        for (int i = 0; i < Math.min(saved.length, plugs.length); i++) {
+            if (saved[i] != EMPTY) plugs[i] = BlockPos.of(saved[i]);
+        }
     }
 
     @Override
@@ -88,36 +198,5 @@ public class VideoCableConnectorBlockEntity extends BlockEntity {
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
-    }
-
-    public void setPartnerPos(final BlockPos pos, final UUID subLevel) {
-        this.partnerPos = pos;
-        this.partnerSubLevel = subLevel;
-        this.setChanged();
-        this.level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-    }
-
-    public boolean isController() {
-        return this.isController;
-    }
-
-    public void setController(final boolean b) {
-        this.isController = b;
-    }
-
-    public @Nullable VideoCableConnectorBlockEntity getPairedSpring() {
-        if (this.partnerPos == null) {
-            return null;
-        }
-
-        final BlockEntity be = this.level.getBlockEntity(this.partnerPos);
-        if (be instanceof VideoCableConnectorBlockEntity) {
-            return (VideoCableConnectorBlockEntity) be;
-        }
-        return null;
-    }
-
-    public UUID getPartnerSubLevelID() {
-        return this.partnerSubLevel;
     }
 }

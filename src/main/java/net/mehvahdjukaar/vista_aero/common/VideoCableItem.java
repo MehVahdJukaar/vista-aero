@@ -1,7 +1,6 @@
 package net.mehvahdjukaar.vista_aero.common;
 
 import dev.ryanhcode.sable.Sable;
-import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.NbtUtils;
@@ -23,7 +22,7 @@ public class VideoCableItem extends Item {
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
-        if (!(level.getBlockEntity(pos) instanceof VideoCableConnectorBlockEntity)) return super.useOn(context);
+        if (!(level.getBlockEntity(pos) instanceof VideoCableConnectorBlockEntity be)) return super.useOn(context);
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
         ItemStack stack = context.getItemInHand();
@@ -31,29 +30,24 @@ public class VideoCableItem extends Item {
         var linkPos = NbtUtils.readBlockPos(data.copyTag(), "LinkPos").orElse(null);
 
         if (linkPos == null) {
+            if (!be.hasFreePlug()) return InteractionResult.FAIL;
             CustomData.update(DataComponents.CUSTOM_DATA, stack, t -> t.put("LinkPos", NbtUtils.writeBlockPos(pos)));
             return InteractionResult.CONSUME;
         }
         CustomData.update(DataComponents.CUSTOM_DATA, stack, t -> t.remove("LinkPos"));
 
-        if (level.getBlockEntity(linkPos) instanceof VideoCableConnectorBlockEntity && !linkPos.equals(pos)
-                && !testExceedsRange(level, pos, linkPos)) {
-            this.addSpring(level, linkPos, pos, true);
-            this.addSpring(level, pos, linkPos, false);
-            stack.consume(1, context.getPlayer());
+        if (linkPos.equals(pos) || be.getPlug(linkPos) != -1 || testExceedsRange(level, pos, linkPos)) {
+            return InteractionResult.FAIL;
         }
+        if (!(level.getBlockEntity(linkPos) instanceof VideoCableConnectorBlockEntity first))
+            return InteractionResult.FAIL;
+
+        int[] plugs = first.pickPlugs(be);
+        if (plugs == null) return InteractionResult.FAIL;
+
+        first.link(plugs[0], be, plugs[1]);
+        stack.consume(1, context.getPlayer());
         return InteractionResult.CONSUME;
-    }
-
-    private VideoCableConnectorBlockEntity addSpring(final Level level, final BlockPos placedPos, final BlockPos childPos, final boolean controller) {
-        final VideoCableConnectorBlockEntity parentSpring = (VideoCableConnectorBlockEntity) level.getBlockEntity(placedPos);
-
-        parentSpring.setController(controller);
-
-        final SubLevel subLevel = Sable.HELPER.getContaining(level, childPos);
-        parentSpring.setPartnerPos(childPos, subLevel != null ? subLevel.getUniqueId() : null);
-
-        return parentSpring;
     }
 
     private boolean testExceedsRange(final Level level, final BlockPos childPos, final BlockPos parentPos) {
