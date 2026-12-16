@@ -8,8 +8,10 @@ import net.mehvahdjukaar.vista_aero.client.VideoCableRenderer;
 import net.mehvahdjukaar.vista_aero.common.*;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -56,10 +58,12 @@ public class VistaAero {
 
     public static final Supplier<SimpleParticleType> ANTENNA_WAVE = RegHelper.registerParticle(res("antenna_wave"));
 
+    private static final ResourceKey<CreativeModeTab> VISTA_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB,
+            ResourceLocation.fromNamespaceAndPath("vista", "vista"));
+
     public VistaAero() {
-        //TODO: dedicated vista tab
         RegHelper.addItemsToTabsRegistration(event ->
-                event.add(CreativeModeTabs.REDSTONE_BLOCKS, VIDEO_CABLE_CONNECTOR.get(), VIDEO_CABLE.get(),
+                event.add(VISTA_TAB, VIDEO_CABLE_CONNECTOR.get(), VIDEO_CABLE.get(),
                         BROADCAST_ANTENNA.get()));
 
         if (PlatHelper.getPhysicalSide().isClient()) {
