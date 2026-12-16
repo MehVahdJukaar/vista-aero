@@ -65,7 +65,7 @@ public class VideoCableConnectorBlock extends FaceAttachedHorizontalDirectionalB
     }
 
     @Override
-    public void addLinks(Level level, BlockPos pos, BlockState state, List<BlockPos> out) {
+    public void addConnectedPositions(Level level, BlockPos pos, BlockState state, List<BlockPos> out) {
         for (Direction dir : Direction.values()) {
             out.add(pos.relative(dir));
         }
@@ -75,18 +75,6 @@ public class VideoCableConnectorBlock extends FaceAttachedHorizontalDirectionalB
                 if (link != null) out.add(link);
             }
         }
-    }
-
-    @Override
-    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
-        super.onPlace(state, level, pos, oldState, movedByPiston);
-        CableNetwork.markChanged(level, pos);
-    }
-
-    @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
-        CableNetwork.markChanged(level, pos);
     }
 
     @Override
