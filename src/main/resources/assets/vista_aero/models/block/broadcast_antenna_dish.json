@@ -8,7 +8,7 @@
     "top": "vista_aero:block/broadcast_antenna/dish_top",
     "sculk": "block/sculk",
     "rod": "block/lightning_rod",
-    "base": "simulated:block/modulating_directional_receiver"
+    "base": "vista_aero:block/broadcast_antenna/base"
   },
   "elements": [
     {
@@ -237,7 +237,7 @@
             13,
             13
           ],
-          "texture": "#sculk"
+          "texture": "#top"
         }
       }
     },
@@ -256,7 +256,7 @@
         "north": {
           "uv": [
             0,
-            8,
+            7,
             16,
             9
           ],
@@ -265,7 +265,7 @@
         "east": {
           "uv": [
             0,
-            8,
+            7,
             16,
             9
           ],
@@ -274,7 +274,7 @@
         "south": {
           "uv": [
             0,
-            8,
+            7,
             16,
             9
           ],
@@ -283,7 +283,7 @@
         "west": {
           "uv": [
             0,
-            8,
+            7,
             16,
             9
           ],

@@ -3,8 +3,10 @@ package net.mehvahdjukaar.vista_aero;
 import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
 import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
+import net.mehvahdjukaar.vista.VistaModClient;
 import net.mehvahdjukaar.vista_aero.client.AntennaWaveParticle;
 import net.mehvahdjukaar.vista_aero.client.VideoCableRenderer;
+import net.mehvahdjukaar.vista_aero.client.VideoCameraModel;
 import net.mehvahdjukaar.vista_aero.common.*;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -77,6 +79,8 @@ public class VistaAero {
                     e.register(VIDEO_CABLE_CONNECTOR_TILE.get(), VideoCableRenderer::new));
             ClientHelper.addParticleRegistration(e ->
                     e.register(ANTENNA_WAVE.get(), AntennaWaveParticle.Factory::new));
+            ClientHelper.addModelLayerRegistration(e ->
+                    e.register(VistaModClient.VIEWFINDER_MODEL, VideoCameraModel::createMesh));
             ClientHelper.addClientSetup(() ->
                     ClientHelper.registerRenderType(BROADCAST_ANTENNA.get(), RenderType.cutout()));
         }
