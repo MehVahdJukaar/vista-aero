@@ -60,6 +60,8 @@ public class VistaAero {
 
     public static final Supplier<Item> OPTIC_MECHANISM = RegHelper.registerItem(res("optic_mechanism"),
             () -> new Item(new Item.Properties()));
+    public static final Supplier<Item> INCOMPLETE_OPTIC_MECHANISM = RegHelper.registerItem(res("incomplete_optic_mechanism"),
+            () -> new Item(new Item.Properties().stacksTo(1)));
 
     private static final ResourceKey<CreativeModeTab> VISTA_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB,
             ResourceLocation.fromNamespaceAndPath("vista", "vista"));

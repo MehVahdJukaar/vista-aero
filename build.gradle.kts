@@ -7,7 +7,6 @@ evaluationDependsOn(":common")
 val moonlight_version: String by extra
 
 dependencies {
-    //common compiles into build/raw so plain project dep points at stale classes
     compileOnly(rootProject.project(":common").sourceSets["main"].output)
     modImplementation("net.mehvahdjukaar:moonlight-neoforge:${moonlight_version}")
     modCompileOnly("maven.modrinth:sable:fg9dTRz9") // 2.0.6

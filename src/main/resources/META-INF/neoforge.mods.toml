@@ -39,3 +39,10 @@ description = '''Vista addon for Create Aeronautics'''
     versionRange = "*"
     ordering = "AFTER"
     side = "BOTH"
+
+[[dependencies.${ mod_id }]]
+modId = "create"
+type = "required"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"

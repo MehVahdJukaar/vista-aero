@@ -1,0 +1,48 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "vista:flag",
+      "flag": "projector"
+    },
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "vista:flag",
+      "flag": "projector"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "OOO",
+    "LMC",
+    "OOO"
+  ],
+  "key": {
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "L": {
+      "tag": "vista:projector_light"
+    },
+    "M": {
+      "item": "vista_aero:optic_mechanism"
+    },
+    "C": {
+      "item": "vista:crystalline"
+    }
+  },
+  "result": {
+    "id": "vista:projector",
+    "count": 1
+  }
+}

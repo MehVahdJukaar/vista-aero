@@ -1,0 +1,37 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:tags_populated",
+      "values": [
+        "vista_aero:rubber"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "vista_aero:rubber"
+      }
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RRR",
+    "GGG",
+    "RRR"
+  ],
+  "key": {
+    "R": {
+      "tag": "vista_aero:rubber"
+    },
+    "G": {
+      "tag": "c:nuggets/gold"
+    }
+  },
+  "result": {
+    "id": "vista_aero:video_cable",
+    "count": 4
+  }
+}

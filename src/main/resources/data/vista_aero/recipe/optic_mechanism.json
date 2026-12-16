@@ -1,0 +1,85 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "tag": "c:plates/brass"
+  },
+  "loops": 2,
+  "results": [
+    {
+      "chance": 100.0,
+      "id": "vista_aero:optic_mechanism"
+    },
+    {
+      "chance": 8.0,
+      "id": "create:brass_sheet"
+    },
+    {
+      "chance": 4.0,
+      "id": "minecraft:glass_pane"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "vista_aero:incomplete_optic_mechanism"
+        },
+        {
+          "item": "create:polished_rose_quartz"
+        }
+      ],
+      "results": [
+        {
+          "id": "vista_aero:incomplete_optic_mechanism"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "vista_aero:incomplete_optic_mechanism"
+        },
+        {
+          "tag": "c:glass_panes"
+        }
+      ],
+      "results": [
+        {
+          "id": "vista_aero:incomplete_optic_mechanism"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "vista_aero:incomplete_optic_mechanism"
+        }
+      ],
+      "results": [
+        {
+          "id": "vista_aero:incomplete_optic_mechanism"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "vista_aero:incomplete_optic_mechanism"
+  }
+}
