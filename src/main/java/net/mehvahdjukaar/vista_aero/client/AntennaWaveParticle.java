@@ -24,7 +24,6 @@ public class AntennaWaveParticle extends TextureSheetParticle {
         this.hasPhysics = false;
         this.lifetime = Math.max(12, (int) (distance / speed));
         this.pickSprite(sprites);
-        updateLook(0);
     }
 
     private void updateLook(float grown) {
@@ -33,13 +32,8 @@ public class AntennaWaveParticle extends TextureSheetParticle {
     }
 
     @Override
-    public void tick() {
-        super.tick();
-        updateLook(this.age / (float) this.lifetime);
-    }
-
-    @Override
     public void render(VertexConsumer buffer, Camera camera, float partialTicks) {
+        updateLook((this.age + partialTicks) / this.lifetime);
         this.renderRotatedQuad(buffer, camera, facing.getRotation().rotateX(-Mth.HALF_PI), partialTicks);
         this.renderRotatedQuad(buffer, camera, facing.getRotation().rotateX(Mth.HALF_PI), partialTicks);
     }
