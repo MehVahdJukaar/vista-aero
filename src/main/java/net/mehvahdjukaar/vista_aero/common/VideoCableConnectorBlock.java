@@ -2,6 +2,8 @@ package net.mehvahdjukaar.vista_aero.common;
 
 import com.mojang.serialization.MapCodec;
 import net.mehvahdjukaar.moonlight.api.util.math.MthUtils;
+import net.mehvahdjukaar.vista.common.cable.CableNetwork;
+import net.mehvahdjukaar.vista.common.cable.ICableNode;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,8 +22,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.EnumMap;
+import java.util.List;
 
-public class VideoCableConnectorBlock extends FaceAttachedHorizontalDirectionalBlock implements EntityBlock {
+public class VideoCableConnectorBlock extends FaceAttachedHorizontalDirectionalBlock implements EntityBlock, ICableNode {
 
     public static final MapCodec<VideoCableConnectorBlock> CODEC = simpleCodec(VideoCableConnectorBlock::new);
 
@@ -62,6 +65,31 @@ public class VideoCableConnectorBlock extends FaceAttachedHorizontalDirectionalB
     }
 
     @Override
+    public void addLinks(Level level, BlockPos pos, BlockState state, List<BlockPos> out) {
+        for (Direction dir : Direction.values()) {
+            out.add(pos.relative(dir));
+        }
+        if (level.getBlockEntity(pos) instanceof VideoCableConnectorBlockEntity be) {
+            for (int i = 0; i < 2; i++) {
+                BlockPos link = be.getLink(i);
+                if (link != null) out.add(link);
+            }
+        }
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        CableNetwork.markChanged(level, pos);
+    }
+
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+        CableNetwork.markChanged(level, pos);
+    }
+
+    @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if ((!state.is(newState.getBlock())) && level.getBlockEntity(pos) instanceof VideoCableConnectorBlockEntity be) {
             int cut = be.unlinkAll();
@@ -70,6 +98,7 @@ public class VideoCableConnectorBlock extends FaceAttachedHorizontalDirectionalB
             }
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
+        CableNetwork.markChanged(level, pos);
     }
 
     @Override

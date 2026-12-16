@@ -1,6 +1,7 @@
 package net.mehvahdjukaar.vista_aero.common;
 
 import dev.ryanhcode.sable.Sable;
+import net.mehvahdjukaar.vista.common.cable.CableNetwork;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -9,6 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -137,6 +139,8 @@ public class VideoCableConnectorBlockEntity extends BlockEntity {
         other.plugs[otherPlug] = this.worldPosition;
         this.sync();
         other.sync();
+        CableNetwork.markChanged(level, worldPosition);
+        CableNetwork.markChanged(level, other.worldPosition);
     }
 
     private boolean replacePlug(BlockPos from, @Nullable BlockPos to) {
@@ -158,11 +162,18 @@ public class VideoCableConnectorBlockEntity extends BlockEntity {
             if (level.getBlockEntity(p) instanceof VideoCableConnectorBlockEntity other && other.replacePlug(worldPosition, null)) {
                 other.sync();
             }
+            CableNetwork.markChanged(level, p);
             plugs[i] = null;
             count++;
         }
         if (count > 0) this.sync();
         return count;
+    }
+
+    @Override
+    public void setLevel(Level level) {
+        super.setLevel(level);
+        CableNetwork.markChanged(level, worldPosition);
     }
 
     private void sync() {
