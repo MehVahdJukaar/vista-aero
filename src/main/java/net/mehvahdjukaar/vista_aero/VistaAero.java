@@ -58,13 +58,17 @@ public class VistaAero {
 
     public static final Supplier<SimpleParticleType> ANTENNA_WAVE = RegHelper.registerParticle(res("antenna_wave"));
 
+    public static final Supplier<Item> OPTIC_MECHANISM = RegHelper.registerItem(res("optic_mechanism"),
+            () -> new Item(new Item.Properties()));
+
     private static final ResourceKey<CreativeModeTab> VISTA_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB,
             ResourceLocation.fromNamespaceAndPath("vista", "vista"));
 
     public VistaAero() {
         RegHelper.addItemsToTabsRegistration(event ->
                 event.add(VISTA_TAB, VIDEO_CABLE_CONNECTOR.get(), VIDEO_CABLE.get(),
-                        BROADCAST_ANTENNA.get()));
+                        BROADCAST_ANTENNA.get(),
+                        OPTIC_MECHANISM.get()));
 
         if (PlatHelper.getPhysicalSide().isClient()) {
             ClientHelper.addBlockEntityRenderersRegistration(e ->

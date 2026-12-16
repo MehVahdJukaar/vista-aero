@@ -1,6 +1,7 @@
 {
   "block.vista_aero.video_cable_connector": "Video Cable Connector",
   "item.vista_aero.video_cable": "Video Cable",
+  "item.vista_aero.optic_mechanism": "Optic Mechanism",
   "block.vista_aero.broadcast_antenna": "Broadcast Antenna",
   "message.vista_aero.video_cable.full": "Both plugs are taken",
   "message.vista_aero.video_cable.already_linked": "Already connected",
