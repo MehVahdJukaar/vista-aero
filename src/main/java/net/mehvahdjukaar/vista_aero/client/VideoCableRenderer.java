@@ -262,10 +262,10 @@ public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnect
         final Vector3d endRight = this.endLeft.negate(new Vector3d());
 
         final float uvScale = 1;
-        this.vert(ms, a, startPos.add(this.startLeft, this.vertex).sub(this.startUp), color, 6 / 16f, uvStart * uvScale, startDown, light);
-        this.vert(ms, a, endPos.add(this.endLeft, this.vertex).sub(this.endUp), color, 6 / 16f, uvEnd * uvScale, endDown, light);
-        this.vert(ms, a, endPos.sub(this.endLeft, this.vertex).sub(this.endUp), color, 10 / 16f, uvEnd * uvScale, endDown, light);
-        this.vert(ms, a, startPos.sub(this.startLeft, this.vertex).sub(this.startUp), color, 10 / 16f, uvStart * uvScale, startDown, light);
+        this.vert(ms, a, startPos.add(this.startLeft, this.vertex).sub(this.startUp), color, 10 / 16f, uvStart * uvScale, startDown, light);
+        this.vert(ms, a, endPos.add(this.endLeft, this.vertex).sub(this.endUp), color, 10 / 16f, uvEnd * uvScale, endDown, light);
+        this.vert(ms, a, endPos.sub(this.endLeft, this.vertex).sub(this.endUp), color, 6 / 16f, uvEnd * uvScale, endDown, light);
+        this.vert(ms, a, startPos.sub(this.startLeft, this.vertex).sub(this.startUp), color, 6 / 16f, uvStart * uvScale, startDown, light);
 
         this.vert(ms, a, startPos.sub(this.startLeft, this.vertex).add(this.startUp), color, 6 / 16f, uvStart * uvScale, this.startUp, light);
         this.vert(ms, a, endPos.sub(this.endLeft, this.vertex).add(this.endUp), color, 6 / 16f, uvEnd * uvScale, this.endUp, light);
