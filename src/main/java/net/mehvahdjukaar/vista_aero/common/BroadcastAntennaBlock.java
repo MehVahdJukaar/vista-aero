@@ -3,6 +3,7 @@ package net.mehvahdjukaar.vista_aero.common;
 import com.mojang.serialization.MapCodec;
 import net.mehvahdjukaar.moonlight.api.util.Utils;
 import net.mehvahdjukaar.moonlight.api.util.math.MthUtils;
+import net.mehvahdjukaar.vista.common.cable.ICableNode;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,8 +22,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
+import java.util.List;
 
-public class BroadcastAntennaBlock extends DirectionalBlock implements EntityBlock {
+public class BroadcastAntennaBlock extends DirectionalBlock implements EntityBlock, ICableNode {
 
     public static final MapCodec<BroadcastAntennaBlock> CODEC = simpleCodec(BroadcastAntennaBlock::new);
     private static final EnumMap<Direction, VoxelShape> SHAPES = MthUtils.getAllRotatedVoxelShapes(Shapes.or(
@@ -64,6 +66,14 @@ public class BroadcastAntennaBlock extends DirectionalBlock implements EntityBlo
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
+    @Override
+    public void addConnectedPositions(Level level, BlockPos pos, BlockState state, List<BlockPos> out) {
+        for (Direction dir : Direction.values()) {
+            out.add(pos.relative(dir));
+        }
+        out.addAll(BroadcastAntennaBlockEntity.getAntennasInRange(level, pos));
     }
 
     @Override
