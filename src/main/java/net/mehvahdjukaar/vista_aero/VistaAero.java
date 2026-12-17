@@ -4,7 +4,9 @@ import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
 import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
 import net.mehvahdjukaar.vista.VistaModClient;
+import net.mehvahdjukaar.vista.api.VistaClientApi;
 import net.mehvahdjukaar.vista_aero.client.AntennaWaveParticle;
+import net.mehvahdjukaar.vista_aero.client.ThermalLens;
 import net.mehvahdjukaar.vista_aero.client.VideoCableRenderer;
 import net.mehvahdjukaar.vista_aero.client.VideoCameraModel;
 import net.mehvahdjukaar.vista_aero.common.*;
@@ -15,6 +17,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -75,6 +78,9 @@ public class VistaAero {
                         OPTIC_MECHANISM.get()));
 
         if (PlatHelper.getPhysicalSide().isClient()) {
+            VistaClientApi.registerLens(Items.MAGMA_CREAM, new ThermalLens());
+
+
             ClientHelper.addBlockEntityRenderersRegistration(e ->
                     e.register(VIDEO_CABLE_CONNECTOR_TILE.get(), VideoCableRenderer::new));
             ClientHelper.addParticleRegistration(e ->

@@ -12,6 +12,9 @@ authors = "${mod_authors}"
 credits = "${mod_credits}"
 description = '''Vista addon for Create Aeronautics'''
 
+[[mixins]]
+config = "${mod_id}.mixins.json"
+
 [[dependencies.${ mod_id }]]
     modId = "neoforge"
     type = "required"
