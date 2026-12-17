@@ -17,7 +17,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -78,7 +77,7 @@ public class VistaAero {
                         OPTIC_MECHANISM.get()));
 
         if (PlatHelper.getPhysicalSide().isClient()) {
-            VistaClientApi.registerLens(Items.MAGMA_CREAM, new ThermalLens());
+            VistaClientApi.registerLens(new ThermalLens());
 
 
             ClientHelper.addBlockEntityRenderersRegistration(e ->

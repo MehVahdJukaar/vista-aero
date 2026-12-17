@@ -5,10 +5,10 @@ import net.mehvahdjukaar.vista.api.client.ViewFinderLens;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 public class ThermalLens extends ViewFinderLens {
 
-    private static final ResourceLocation TEXTURE = VistaAero.res("textures/entity/view_finder/lenses/magma_cream.png");
     private static final ResourceLocation SHADER = VistaAero.res("shaders/post/thermal_lens.json");
 
     public static boolean isActive() {
@@ -16,12 +16,12 @@ public class ThermalLens extends ViewFinderLens {
     }
 
     @Override
-    public ResourceLocation getPostShader(ItemStack stack) {
-        return SHADER;
+    public boolean isFor(ItemStack stack) {
+        return stack.is(Items.MAGMA_CREAM);
     }
 
     @Override
-    public ResourceLocation getTexture(ItemStack stack) {
-        return TEXTURE;
+    public ResourceLocation getPostShader(ItemStack stack) {
+        return SHADER;
     }
 }
