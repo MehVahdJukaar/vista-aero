@@ -1,12 +1,12 @@
 #version 150
 
 uniform sampler2D DiffuseSampler;
-in vec2 texCoord0;
+in vec2 texCoord;
 
 out vec4 fragColor;
 
 void main() {
-    vec3 color = texture(DiffuseSampler, texCoord0).rgb;
+    vec3 color = texture(DiffuseSampler, texCoord).rgb;
     //luminance thing
     float heat = clamp(color.r * 0.3 + color.g * 0.6 + color.b * 0.1, 0.0, 1.0);
 

@@ -9,7 +9,7 @@
       "outtarget": "swap"
     },
     {
-      "name": "vista:blit_flip_y",
+      "name": "blit",
       "intarget": "swap",
       "outtarget": "minecraft:main"
     }

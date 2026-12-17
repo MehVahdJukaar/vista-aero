@@ -1,5 +1,5 @@
 {
-  "vertex": "vista:posterize",
+  "vertex": "sobel",
   "fragment": "vista_aero:thermal",
   "attributes": [
     "Position"
