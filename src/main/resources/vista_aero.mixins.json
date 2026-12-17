@@ -4,6 +4,8 @@
   "compatibilityLevel": "JAVA_17",
   "package": "net.mehvahdjukaar.vista_aero.mixins",
   "client": [
+    "EntityRendererMixin",
+    "FogRendererMixin",
     "LevelRendererMixin",
     "LightTextureMixin"
   ],
