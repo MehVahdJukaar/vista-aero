@@ -3,6 +3,7 @@ package net.mehvahdjukaar.vista_aero;
 import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
 import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
+import net.mehvahdjukaar.vista.VistaMod;
 import net.mehvahdjukaar.vista.VistaModClient;
 import net.mehvahdjukaar.vista.api.VistaClientApi;
 import net.mehvahdjukaar.vista_aero.client.AntennaWaveParticle;
@@ -67,6 +68,18 @@ public class VistaAero {
     public static final Supplier<Item> INCOMPLETE_OPTIC_MECHANISM = RegHelper.registerItem(res("incomplete_optic_mechanism"),
             () -> new Item(new Item.Properties().stacksTo(1)));
 
+    public static final Supplier<Block> CASSETTE_PLAYER = RegHelper.registerBlockWithItem(res("cassette_player"),
+            () -> new CassettePlayerBlock(Block.Properties.of()
+                    .sound(SoundType.WOOD)
+                    .mapColor(MapColor.COLOR_BROWN)
+                    .strength(1.5F)));
+
+    public static final Supplier<BlockEntityType<CassettePlayerBlockEntity>> CASSETTE_PLAYER_TILE =
+            RegHelper.registerBlockEntityType(res("cassette_player"),
+                    CassettePlayerBlockEntity::new, CASSETTE_PLAYER);
+
+    private static final int EMPTY_LABEL_COLOR = 0xffddd3bb;
+
     private static final ResourceKey<CreativeModeTab> VISTA_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB,
             ResourceLocation.fromNamespaceAndPath("vista", "vista"));
 
@@ -74,6 +87,7 @@ public class VistaAero {
         RegHelper.addItemsToTabsRegistration(event ->
                 event.add(VISTA_TAB, VIDEO_CABLE_CONNECTOR.get(), VIDEO_CABLE.get(),
                         BROADCAST_ANTENNA.get(),
+                        CASSETTE_PLAYER.get(),
                         OPTIC_MECHANISM.get()));
 
         if (PlatHelper.getPhysicalSide().isClient()) {
@@ -86,8 +100,25 @@ public class VistaAero {
                     e.register(ANTENNA_WAVE.get(), AntennaWaveParticle.Factory::new));
             ClientHelper.addModelLayerRegistration(e ->
                     e.register(VistaModClient.VIEWFINDER_MODEL, VideoCameraModel::createMesh));
-            ClientHelper.addClientSetup(() ->
-                    ClientHelper.registerRenderType(BROADCAST_ANTENNA.get(), RenderType.cutout()));
+            ClientHelper.addClientSetup(() -> {
+                ClientHelper.registerRenderType(BROADCAST_ANTENNA.get(), RenderType.cutout());
+                ClientHelper.registerRenderType(CASSETTE_PLAYER.get(), RenderType.cutout());
+            });
+            ClientHelper.addItemColorsRegistration(e ->
+                    e.register((stack, i) -> EMPTY_LABEL_COLOR, CASSETTE_PLAYER.get()));
+            ClientHelper.addBlockColorsRegistration(VistaAero::registerBlockColors);
         }
+    }
+
+    private static void registerBlockColors(ClientHelper.BlockColorEvent event) {
+        event.register((state, level, pos, i) -> {
+            if (level != null && pos != null && level.getBlockEntity(pos) instanceof CassettePlayerBlockEntity tile) {
+                var tape = tile.getDisplayedItem().get(VistaMod.CASSETTE_TAPE_COMPONENT.get());
+                if (tape != null) {
+                    return 0xff000000 | tape.value().color();
+                }
+            }
+            return EMPTY_LABEL_COLOR;
+        }, CASSETTE_PLAYER.get());
     }
 }
