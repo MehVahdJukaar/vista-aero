@@ -3,6 +3,7 @@ package net.mehvahdjukaar.vista_aero;
 import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
 import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
+import net.mehvahdjukaar.moonlight.api.platform.network.NetworkHelper;
 import net.mehvahdjukaar.vista.VistaMod;
 import net.mehvahdjukaar.vista.VistaModClient;
 import net.mehvahdjukaar.vista.api.VistaClientApi;
@@ -90,6 +91,7 @@ public class VistaAero {
                         OPTIC_MECHANISM.get()));
 
         NeoForge.EVENT_BUS.addListener(AntennaLinkHandler::onBlockActivated);
+        NetworkHelper.addNetworkRegistration(e -> e.registerServerBound(ServerBoundLinkCablePacket.CODEC), 1);
 
         if (PlatHelper.getPhysicalSide().isClient()) {
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> BroadcastAntennaRenderer.tick());

@@ -3,7 +3,9 @@ package net.mehvahdjukaar.vista_aero.client;
 import dev.ryanhcode.sable.Sable;
 import net.createmod.catnip.outliner.Outliner;
 import net.createmod.catnip.theme.Color;
+import net.mehvahdjukaar.moonlight.api.platform.network.NetworkHelper;
 import net.mehvahdjukaar.vista_aero.VistaAero;
+import net.mehvahdjukaar.vista_aero.common.ServerBoundLinkCablePacket;
 import net.mehvahdjukaar.vista_aero.common.VideoCableConnectorBlockEntity;
 import net.mehvahdjukaar.vista_aero.common.VideoCableItem;
 import net.minecraft.client.Minecraft;
@@ -12,11 +14,13 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 //aero rope coupling one
 public class ClientCableItemHandler {
@@ -26,7 +30,39 @@ public class ClientCableItemHandler {
     public static int NUH_UH_RED = new Color(255, 113, 113).getRGB();
     public static int PERCHANCE_ORANGE = new Color(255, 201, 102).getRGB();
 
+    //client side last clickedpos
+    @Nullable
+    public static BlockPos linkPos;
+
+    public static void onUse(UseOnContext context, VideoCableConnectorBlockEntity be) {
+        Player player = context.getPlayer();
+        BlockPos pos = context.getClickedPos();
+
+        if (linkPos == null) {
+            if (!be.hasFreePlug()) {
+                VideoCableItem.fail(player, "full");
+            } else {
+                linkPos = pos;
+            }
+            return;
+        }
+        if (linkPos.equals(pos)) {
+            linkPos = null;
+            return;
+        }
+
+        String error = VideoCableItem.getLinkError(context.getLevel(), linkPos, pos);
+        if (error != null) {
+            VideoCableItem.fail(player, error);
+            return;
+        }
+
+        NetworkHelper.sendToServer(new ServerBoundLinkCablePacket(linkPos, pos, context.getHand()));
+        linkPos = null;
+    }
+
     public static void tick() {
+
         final Player player = Minecraft.getInstance().player;
         final Level level = Minecraft.getInstance().level;
 
@@ -41,9 +77,15 @@ public class ClientCableItemHandler {
             if (!heldItem.is(VistaAero.VIDEO_CABLE.get()))
                 continue;
 
-            final BlockPos firstBlock = VideoCableItem.getLinkPos(heldItem);
+            final BlockPos firstBlock = linkPos;
             if (firstBlock == null)
                 continue;
+            //why create doesnt do this?
+            if (!(level.getBlockEntity(firstBlock) instanceof VideoCableConnectorBlockEntity s) ||
+                    !s.hasFreePlug()) {
+                linkPos = null;
+                continue;
+            }
 
             final HitResult rayTrace = Minecraft.getInstance().hitResult;
 
@@ -58,10 +100,7 @@ public class ClientCableItemHandler {
                 boolean valid = !hitBlock.equals(firstBlock) && inRange;
 
                 if (valid) {
-                    valid = level.getBlockEntity(hitBlock) instanceof VideoCableConnectorBlockEntity be
-                            && level.getBlockEntity(firstBlock) instanceof VideoCableConnectorBlockEntity first
-                            && be.getPlug(firstBlock) == -1
-                            && first.pickPlugs(be) != null;
+                    valid = VideoCableItem.getLinkError(level, firstBlock, hitBlock) == null;
                 }
 
                 final Vec3 target = valid ? hitBlock.getCenter() : hitResult.getLocation();
@@ -118,6 +157,7 @@ public class ClientCableItemHandler {
             }
             return;
         }
+        linkPos = null;
     }
 
 }
