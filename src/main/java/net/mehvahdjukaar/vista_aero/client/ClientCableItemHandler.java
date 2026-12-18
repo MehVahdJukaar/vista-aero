@@ -1,11 +1,11 @@
 package net.mehvahdjukaar.vista_aero.client;
 
 import dev.ryanhcode.sable.Sable;
+import net.createmod.catnip.outliner.Outliner;
+import net.createmod.catnip.theme.Color;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.mehvahdjukaar.vista_aero.common.VideoCableConnectorBlockEntity;
 import net.mehvahdjukaar.vista_aero.common.VideoCableItem;
-import net.createmod.catnip.outliner.Outliner;
-import net.createmod.catnip.theme.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -21,9 +21,10 @@ import net.minecraft.world.phys.Vec3;
 //aero rope coupling one
 public class ClientCableItemHandler {
 
-    public static int SUCCESS_LIME = new java.awt.Color(158, 222, 115).getRGB();
-    public static int NUH_UH_RED = new java.awt.Color(255, 113, 113).getRGB();
-    public static int PERCHANCE_ORANGE = new java.awt.Color(255, 201, 102).getRGB();
+    //uff awt colors might give issues on mac
+    public static int SUCCESS_LIME = new Color(158, 222, 115).getRGB();
+    public static int NUH_UH_RED = new Color(255, 113, 113).getRGB();
+    public static int PERCHANCE_ORANGE = new Color(255, 201, 102).getRGB();
 
     public static void tick() {
         final Player player = Minecraft.getInstance().player;

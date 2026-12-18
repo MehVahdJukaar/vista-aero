@@ -24,8 +24,9 @@ import java.util.Arrays;
 public class VideoCableConnectorBlockEntity extends BlockEntity {
     private static final long EMPTY = Long.MAX_VALUE;
 
-    //TODO: check sublevel
     private final BlockPos[] plugs = new BlockPos[2];
+
+    protected boolean assembling;
 
     public VideoCableConnectorBlockEntity(BlockPos pos, BlockState state) {
         super(VistaAero.VIDEO_CABLE_CONNECTOR_TILE.get(), pos, state);
@@ -140,6 +141,13 @@ public class VideoCableConnectorBlockEntity extends BlockEntity {
         other.sync();
         CableNetwork.markChanged(level, worldPosition);
         CableNetwork.markChanged(level, other.worldPosition);
+    }
+
+    public void setPartnerPos(BlockPos oldPos, BlockPos newPos) {
+        if (this.replacePlug(oldPos, newPos)) {
+            this.sync();
+            CableNetwork.markChanged(level, worldPosition);
+        }
     }
 
     private boolean replacePlug(BlockPos from, @Nullable BlockPos to) {
