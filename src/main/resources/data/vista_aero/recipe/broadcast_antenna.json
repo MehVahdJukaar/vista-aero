@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " T ",
+    "PPP",
+    " C "
+  ],
+  "key": {
+    "T": {
+      "item": "create:transmitter"
+    },
+    "P": {
+      "tag": "c:plates/iron"
+    },
+    "C": {
+      "item": "create:brass_casing"
+    }
+  },
+  "result": {
+    "id": "vista_aero:broadcast_antenna",
+    "count": 2
+  }
+}

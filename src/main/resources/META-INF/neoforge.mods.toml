@@ -48,5 +48,12 @@ config = "${mod_id}.mixins.json"
 modId = "create"
 type = "required"
 versionRange = "*"
-ordering = "AFTER"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${ mod_id }]]
+modId = "aeronautics"
+type = "required"
+versionRange = "*"
+ordering = "NONE"
 side = "BOTH"
