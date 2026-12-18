@@ -9,6 +9,7 @@ import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.mehvahdjukaar.vista_aero.common.VideoCableConnectorBlockEntity;
+import net.mehvahdjukaar.vista_aero.common.VideoCableItem;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -101,12 +102,14 @@ public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnect
 
         final int color = -1;
 
+        float stretch = (float) Mth.clampedMap(center.distance(otherCenter) / VideoCableItem.MAX_LENGTH, 0.7, 1, 1, 0.5);
+
         final List<SplinePoint> splinePoints = this.generateSpline(
                 JOMLConversion.ZERO,
                 otherCenter.sub(center, new Vector3d()),
                 normalA,
                 normalB,
-                VideoCableConnectorBlockEntity.getHandleLength(center.distance(otherCenter))
+                VideoCableConnectorBlockEntity.getHandleLength(center.distance(otherCenter)) * stretch
         );
 
         final int totalPoints = splinePoints.size();
@@ -169,7 +172,7 @@ public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnect
 
             final double length = point.point.distance(nextPoint.point);
 
-            final float width = 4.0f;
+            final float width = 4.0f * stretch;
 
             final float thickness = 1.0f;
 

@@ -10,6 +10,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -141,6 +145,45 @@ public class VideoCableConnectorBlockEntity extends BlockEntity {
         other.sync();
         CableNetwork.markChanged(level, worldPosition);
         CableNetwork.markChanged(level, other.worldPosition);
+    }
+
+    public static void tick(Level level, BlockPos pos, BlockState state, VideoCableConnectorBlockEntity tile) {
+        for (int i = 0; i < tile.plugs.length; i++) {
+            BlockPos p = tile.plugs[i];
+            //one end is enough
+            if (p == null || pos.asLong() > p.asLong() || !level.isLoaded(p)) continue;
+
+            if (Sable.HELPER.getContaining(level, pos) == Sable.HELPER.getContaining(level, p)) {
+                continue;
+            }
+            if (!(level.getBlockEntity(p) instanceof VideoCableConnectorBlockEntity other)) {
+                continue;
+            }
+            int j = other.getPlug(pos);
+            if (j == -1) {
+                continue;
+            }
+
+            if (VideoCableItem.testExceedsRange(level, pos, p) || !tile.canBendTo(i, other, j)) {
+                tile.snap(i, other, j);
+            }
+        }
+    }
+
+    private void snap(int plug, VideoCableConnectorBlockEntity other, int otherPlug) {
+        Vec3 mid = this.getWorldPlugPoint(plug).add(other.getWorldPlugPoint(otherPlug)).scale(0.5);
+
+        this.plugs[plug] = null;
+        other.plugs[otherPlug] = null;
+        this.sync();
+        other.sync();
+        CableNetwork.markChanged(level, worldPosition);
+        CableNetwork.markChanged(level, other.worldPosition);
+
+        level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.LEASH_KNOT_BREAK, SoundSource.BLOCKS, 1, 1);
+        ItemEntity drop = new ItemEntity(level, mid.x, mid.y, mid.z, new ItemStack(VistaAero.VIDEO_CABLE.get()));
+        drop.setDefaultPickUpDelay();
+        level.addFreshEntity(drop);
     }
 
     public void setPartnerPos(BlockPos oldPos, BlockPos newPos) {

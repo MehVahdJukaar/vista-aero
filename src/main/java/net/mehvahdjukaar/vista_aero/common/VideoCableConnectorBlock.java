@@ -2,6 +2,7 @@ package net.mehvahdjukaar.vista_aero.common;
 
 import com.mojang.serialization.MapCodec;
 import dev.ryanhcode.sable.api.block.BlockSubLevelAssemblyListener;
+import net.mehvahdjukaar.moonlight.api.util.Utils;
 import net.mehvahdjukaar.moonlight.api.util.math.MthUtils;
 import net.mehvahdjukaar.vista.common.cable.CableNetwork;
 import net.mehvahdjukaar.vista.common.cable.ICableNode;
@@ -17,11 +18,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -94,6 +98,14 @@ public class VideoCableConnectorBlock extends FaceAttachedHorizontalDirectionalB
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new VideoCableConnectorBlockEntity(pos, state);
+    }
+
+    @Override
+    public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide) {
+            return null;
+        }
+        return Utils.getTicker(type, VistaAero.VIDEO_CABLE_CONNECTOR_TILE.get(), VideoCableConnectorBlockEntity::tick);
     }
 
     @Override
