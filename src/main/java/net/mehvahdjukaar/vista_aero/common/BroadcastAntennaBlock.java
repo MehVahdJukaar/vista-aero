@@ -83,7 +83,6 @@ public class BroadcastAntennaBlock extends DirectionalBlock implements EntityBlo
 
     @Override
     public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (!level.isClientSide) return null;
         return Utils.getTicker(type, VistaAero.BROADCAST_ANTENNA_TILE.get(), BroadcastAntennaBlockEntity::tick);
     }
 }

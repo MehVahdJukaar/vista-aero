@@ -19,6 +19,16 @@
         12
       ],
       "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#all",
+          "cullface": "down"
+        },
         "up": {
           "uv": [
             0,
