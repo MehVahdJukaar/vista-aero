@@ -1,11 +1,20 @@
 package net.mehvahdjukaar.vista_aero.common;
 
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
 import dev.ryanhcode.sable.Sable;
+import net.createmod.catnip.data.Couple;
 import net.mehvahdjukaar.vista.common.cable.CableNetwork;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RodBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,30 +34,94 @@ public class BroadcastAntennaBlockEntity extends BlockEntity {
 
     private int range = BASE_RANGE;
 
+    //same as create
+    private Frequency frequencyFirst = Frequency.EMPTY;
+    private Frequency frequencyLast = Frequency.EMPTY;
+    public final ValueBoxTransform firstSlot = new AntennaFrequencySlot(true);
+    public final ValueBoxTransform secondSlot = new AntennaFrequencySlot(false);
+
     public BroadcastAntennaBlockEntity(BlockPos pos, BlockState state) {
         super(VistaAero.BROADCAST_ANTENNA_TILE.get(), pos, state);
     }
 
     public static List<BlockPos> getAntennasInRange(Level level, BlockPos pos) {
-        int ownRange = BASE_RANGE;
         if (level.getBlockEntity(pos) instanceof BroadcastAntennaBlockEntity t) {
-            ownRange = t.range;
+            //return List.of(pos);
+            return t.getLinkedAntennas();
         }
-        return getAntennasInRange(level, pos, ownRange);
+        return List.of();
     }
 
-    //TODO: bind like create with items
-    private static List<BlockPos> getAntennasInRange(Level level, BlockPos pos, int ownRange) {
+    private List<BlockPos> getLinkedAntennas() {
         List<BlockPos> found = new ArrayList<>();
         for (BroadcastAntennaBlockEntity other : LOADED.getOrDefault(level, Set.of())) {
-            double distSq = Sable.HELPER.distanceSquaredWithSubLevels(level, Vec3.atCenterOf(pos), Vec3.atCenterOf(other.worldPosition));
+            if (!other.getNetworkKey().equals(getNetworkKey())) continue;
+            double distSq = Sable.HELPER.distanceSquaredWithSubLevels(level, Vec3.atCenterOf(worldPosition), Vec3.atCenterOf(other.worldPosition));
             //    if (other.equals(pos)) continue;
-            double maxDist = Math.max(ownRange, other.range);
+            double maxDist = Math.max(range, other.range);
             if (distSq <= maxDist * maxDist) {
                 found.add(other.worldPosition);
             }
         }
         return found;
+    }
+
+    public Couple<Frequency> getNetworkKey() {
+        return Couple.create(frequencyFirst, frequencyLast);
+    }
+
+    public void setFrequency(boolean first, ItemStack stack) {
+        stack = stack.copy();
+        stack.setCount(1);
+        ItemStack toCompare = first ? frequencyFirst.getStack() : frequencyLast.getStack();
+        boolean changed = !ItemStack.isSameItemSameComponents(stack, toCompare);
+
+        if (changed)
+            markLinkedChanged();
+
+        if (first)
+            frequencyFirst = Frequency.of(stack);
+        else
+            frequencyLast = Frequency.of(stack);
+
+        if (!changed)
+            return;
+
+        setChanged();
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        markLinkedChanged();
+    }
+
+    public boolean testHit(Boolean first, Vec3 hit) {
+        BlockState state = getBlockState();
+        Vec3 localHit = hit.subtract(Vec3.atLowerCornerOf(worldPosition));
+        return (first ? firstSlot : secondSlot).testHit(level, worldPosition, state, localHit);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
+        super.saveAdditional(nbt, registries);
+        nbt.put("FrequencyFirst", frequencyFirst.getStack()
+                .saveOptional(registries));
+        nbt.put("FrequencyLast", frequencyLast.getStack()
+                .saveOptional(registries));
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
+        super.loadAdditional(nbt, registries);
+        frequencyFirst = Frequency.of(ItemStack.parseOptional(registries, nbt.getCompound("FrequencyFirst")));
+        frequencyLast = Frequency.of(ItemStack.parseOptional(registries, nbt.getCompound("FrequencyLast")));
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     private int countRods() {
@@ -98,7 +171,7 @@ public class BroadcastAntennaBlockEntity extends BlockEntity {
 
     private void markLinkedChanged() {
         CableNetwork.markChanged(level, worldPosition);
-        for (BlockPos p : getAntennasInRange(level, worldPosition, range)) {
+        for (BlockPos p : getLinkedAntennas()) {
             CableNetwork.markChanged(level, p);
         }
     }

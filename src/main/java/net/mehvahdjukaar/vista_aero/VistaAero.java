@@ -6,10 +6,7 @@ import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
 import net.mehvahdjukaar.vista.VistaMod;
 import net.mehvahdjukaar.vista.VistaModClient;
 import net.mehvahdjukaar.vista.api.VistaClientApi;
-import net.mehvahdjukaar.vista_aero.client.AntennaWaveParticle;
-import net.mehvahdjukaar.vista_aero.client.ThermalLens;
-import net.mehvahdjukaar.vista_aero.client.VideoCableRenderer;
-import net.mehvahdjukaar.vista_aero.client.VideoCameraModel;
+import net.mehvahdjukaar.vista_aero.client.*;
 import net.mehvahdjukaar.vista_aero.common.*;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -24,6 +21,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 import java.util.function.Supplier;
 
@@ -90,12 +89,17 @@ public class VistaAero {
                         CASSETTE_PLAYER.get(),
                         OPTIC_MECHANISM.get()));
 
+        NeoForge.EVENT_BUS.addListener(AntennaLinkHandler::onBlockActivated);
+
         if (PlatHelper.getPhysicalSide().isClient()) {
+            NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> BroadcastAntennaRenderer.tick());
             VistaClientApi.registerLens(new ThermalLens());
 
 
             ClientHelper.addBlockEntityRenderersRegistration(e ->
                     e.register(VIDEO_CABLE_CONNECTOR_TILE.get(), VideoCableRenderer::new));
+            ClientHelper.addBlockEntityRenderersRegistration(e ->
+                    e.register(BROADCAST_ANTENNA_TILE.get(), BroadcastAntennaRenderer::new));
             ClientHelper.addParticleRegistration(e ->
                     e.register(ANTENNA_WAVE.get(), AntennaWaveParticle.Factory::new));
             ClientHelper.addModelLayerRegistration(e ->
