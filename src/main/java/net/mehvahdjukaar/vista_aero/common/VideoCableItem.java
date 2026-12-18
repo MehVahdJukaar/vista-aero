@@ -5,6 +5,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -25,25 +27,35 @@ public class VideoCableItem extends Item {
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
+        ItemStack stack = context.getItemInHand();
+        Player player = context.getPlayer();
+
+        if (player != null && player.isShiftKeyDown()) {
+            clearLink(stack);
+            return InteractionResult.SUCCESS;
+        }
+
         if (!(level.getBlockEntity(pos) instanceof VideoCableConnectorBlockEntity be)) return super.useOn(context);
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
-        ItemStack stack = context.getItemInHand();
-        Player player = context.getPlayer();
-        CustomData data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
-        var linkPos = NbtUtils.readBlockPos(data.copyTag(), "LinkPos").orElse(null);
+        BlockPos linkPos = getLinkPos(stack);
+
+        //first got broken meanwhile, start over from here
+        if (linkPos != null && !(level.getBlockEntity(linkPos) instanceof VideoCableConnectorBlockEntity)) {
+            linkPos = null;
+        }
 
         if (linkPos == null) {
             if (!be.hasFreePlug()) return fail(player, "full");
             CustomData.update(DataComponents.CUSTOM_DATA, stack, t -> t.put("LinkPos", NbtUtils.writeBlockPos(pos)));
             return InteractionResult.CONSUME;
         }
-        CustomData.update(DataComponents.CUSTOM_DATA, stack, t -> t.remove("LinkPos"));
-
-        //clicked same one twice or the first got broken meanwhile
-        if (linkPos.equals(pos) || !(level.getBlockEntity(linkPos) instanceof VideoCableConnectorBlockEntity first)) {
-            return InteractionResult.FAIL;
+        if (linkPos.equals(pos)) {
+            clearLink(stack);
+            return InteractionResult.CONSUME;
         }
+        var first = (VideoCableConnectorBlockEntity) level.getBlockEntity(linkPos);
+
         if (be.getPlug(linkPos) != -1) return fail(player, "already_linked");
         if (testExceedsRange(level, pos, linkPos)) {
             return fail(player, "too_far");
@@ -55,9 +67,24 @@ public class VideoCableItem extends Item {
             return fail(player, "bent");
         }
 
+        clearLink(stack);
         first.link(plugs[0], be, plugs[1]);
+        level.playSound(null, linkPos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.5f, 1f);
+        level.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.5f, 1f);
         stack.consume(1, player);
         return InteractionResult.CONSUME;
+    }
+
+
+    @Nullable
+    public static BlockPos getLinkPos(ItemStack stack) {
+        CustomData d = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+        return NbtUtils.readBlockPos(d.copyTag(), "LinkPos").orElse(null);
+    }
+
+
+    private static void clearLink(ItemStack stack) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, t -> t.remove("LinkPos"));
     }
 
     private static InteractionResult fail(@Nullable Player player, String reason) {
@@ -65,7 +92,7 @@ public class VideoCableItem extends Item {
         return InteractionResult.FAIL;
     }
 
-    private boolean testExceedsRange(final Level level, final BlockPos childPos, final BlockPos parentPos) {
+    public static boolean testExceedsRange(final Level level, final BlockPos childPos, final BlockPos parentPos) {
         return Sable.HELPER.distanceSquaredWithSubLevels(
                 level,
                 childPos.getX() + 0.5,

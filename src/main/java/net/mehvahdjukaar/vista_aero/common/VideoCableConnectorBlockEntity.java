@@ -98,17 +98,16 @@ public class VideoCableConnectorBlockEntity extends BlockEntity {
 
     public int @Nullable [] pickPlugs(VideoCableConnectorBlockEntity other) {
         int[] best = null;
-        double max = -Double.MAX_VALUE;
+        double min = Double.MAX_VALUE;
         for (int i = 0; i < plugs.length; i++) {
             if (!this.isPlugFree(i)) continue;
             for (int j = 0; j < other.plugs.length; j++) {
                 if (!other.isPlugFree(j) || !this.canBendTo(i, other, j)) continue;
 
-                //most facing pair wins
-                Vec3 dir = other.getWorldPlugPoint(j).subtract(this.getWorldPlugPoint(i)).normalize();
-                double d = this.getWorldPlugDirection(i).dot(dir) - other.getWorldPlugDirection(j).dot(dir);
-                if (d > max) {
-                    max = d;
+                //shortest wins. far one usually would have to loop around anyways
+                double d = other.getWorldPlugPoint(j).distanceToSqr(this.getWorldPlugPoint(i));
+                if (d < min) {
+                    min = d;
                     best = new int[]{i, j};
                 }
             }

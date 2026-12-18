@@ -93,6 +93,7 @@ public class VistaAero {
 
         if (PlatHelper.getPhysicalSide().isClient()) {
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> BroadcastAntennaRenderer.tick());
+            NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> ClientCableItemHandler.tick());
             VistaClientApi.registerLens(new ThermalLens());
             VistaClientApi.registerLens(new NightVisionLens());
 
