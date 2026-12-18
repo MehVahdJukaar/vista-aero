@@ -40,7 +40,7 @@ config = "${mod_id}.mixins.json"
 [[dependencies.${ mod_id }]]
     modId = "vista"
     type = "required"
-    versionRange = "*"
+versionRange = "[${vista_min_version},)"
     ordering = "AFTER"
     side = "BOTH"
 

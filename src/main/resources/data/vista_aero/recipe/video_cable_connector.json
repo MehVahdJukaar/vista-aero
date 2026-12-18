@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "a",
+    "O"
+  ],
+  "key": {
+    "a": {
+      "tag": "c:ingots/gold"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    }
+  },
+  "result": {
+    "id": "vista_aero:video_cable_connector",
+    "count": 2
+  }
+}
