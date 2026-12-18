@@ -78,17 +78,19 @@ public class VistaAero {
             RegHelper.registerBlockEntityType(res("cassette_player"),
                     CassettePlayerBlockEntity::new, CASSETTE_PLAYER);
 
+    public static final Supplier<Block> VIDEO_SWITCH = RegHelper.registerBlockWithItem(res("video_switch"),
+            () -> new VideoSwitchBlock(Block.Properties.of()
+                    .sound(SoundType.STONE)
+                    .pushReaction(PushReaction.DESTROY)
+                    .instabreak()));
+
     private static final int EMPTY_LABEL_COLOR = 0xffddd3bb;
 
     private static final ResourceKey<CreativeModeTab> VISTA_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB,
             ResourceLocation.fromNamespaceAndPath("vista", "vista"));
 
     public VistaAero() {
-        RegHelper.addItemsToTabsRegistration(event ->
-                event.add(VISTA_TAB, VIDEO_CABLE_CONNECTOR.get(), VIDEO_CABLE.get(),
-                        BROADCAST_ANTENNA.get(),
-                        CASSETTE_PLAYER.get(),
-                        OPTIC_MECHANISM.get()));
+        RegHelper.addItemsToTabsRegistration(VistaAero::addItemsToTabs);
 
         NeoForge.EVENT_BUS.addListener(AntennaLinkHandler::onBlockActivated);
         NetworkHelper.addNetworkRegistration(e -> e.registerServerBound(ServerBoundLinkCablePacket.CODEC), 1);
@@ -111,11 +113,20 @@ public class VistaAero {
             ClientHelper.addClientSetup(() -> {
                 ClientHelper.registerRenderType(BROADCAST_ANTENNA.get(), RenderType.cutout());
                 ClientHelper.registerRenderType(CASSETTE_PLAYER.get(), RenderType.cutout());
+                ClientHelper.registerRenderType(VIDEO_SWITCH.get(), RenderType.cutout());
             });
             ClientHelper.addItemColorsRegistration(e ->
                     e.register((stack, i) -> EMPTY_LABEL_COLOR, CASSETTE_PLAYER.get()));
             ClientHelper.addBlockColorsRegistration(VistaAero::registerBlockColors);
         }
+    }
+
+    private static void addItemsToTabs(RegHelper.ItemToTabEvent event) {
+        event.addAfter(VISTA_TAB, i -> i.is(VistaMod.TV.get().asItem()), CASSETTE_PLAYER.get());
+        //crystalline can be disabled
+        event.addBefore(VISTA_TAB, i -> i.is(VistaMod.CRYSTALLINE.get()) || i.is(VistaMod.SOJOURN_MUSIC_DISC.get()),
+                BROADCAST_ANTENNA.get(), VIDEO_CABLE_CONNECTOR.get(), VIDEO_CABLE.get(),
+                VIDEO_SWITCH.get(), OPTIC_MECHANISM.get());
     }
 
     private static void registerBlockColors(ClientHelper.BlockColorEvent event) {

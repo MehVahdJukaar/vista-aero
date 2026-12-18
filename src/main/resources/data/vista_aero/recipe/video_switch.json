@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "CTC",
+    "SSS"
+  ],
+  "key": {
+    "C": {
+      "item": "vista_aero:video_cable"
+    },
+    "T": {
+      "item": "minecraft:redstone_torch"
+    },
+    "S": {
+      "item": "minecraft:stone"
+    }
+  },
+  "result": {
+    "id": "vista_aero:video_switch",
+    "count": 1
+  }
+}
