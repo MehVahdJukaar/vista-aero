@@ -1,12 +1,19 @@
 package net.mehvahdjukaar.vista_aero.common;
 
 import com.mojang.serialization.MapCodec;
+import net.mehvahdjukaar.moonlight.api.util.Utils;
 import net.mehvahdjukaar.moonlight.api.util.math.MthUtils;
+import net.mehvahdjukaar.vista.common.cable.CableNetwork;
+import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DiodeBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -14,7 +21,9 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-public class VideoSwitchBlock extends DiodeBlock {
+import java.util.List;
+
+public class VideoSwitchBlock extends DiodeBlock implements ICablePlugBlock {
 
 
     public static final MapCodec<VideoSwitchBlock> CODEC = simpleCodec(VideoSwitchBlock::new);
@@ -64,5 +73,82 @@ public class VideoSwitchBlock extends DiodeBlock {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return MthUtils.rotateVoxelShape(SHAPE, state.getValue(FACING));
+    }
+
+    public boolean isRouted(BlockState state, Direction side) {
+        Direction front = state.getValue(FACING).getOpposite();
+
+        if (side == front) return true;
+        return side == (state.getValue(POWERED) ? front.getClockWise() : front.getCounterClockWise());
+    }
+
+    @Override
+    public void addConnectedPositions(Level level, BlockPos pos, BlockState state, List<BlockPos> out) {
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            if (this.isRouted(state, dir)) {
+                out.add(pos.relative(dir));
+            }
+        }
+        if (level.getBlockEntity(pos) instanceof VideoSwitchBlockEntity be) {
+            for (int i = 0; i < be.getPlugCount(); i++) {
+                BlockPos link = be.getLink(i);
+                if (link != null && this.isRouted(state, be.getPlugSide(i))) {
+                    out.add(link);
+                }
+            }
+        }
+    }
+
+    @Override
+    public boolean canConnectFrom(Level level, BlockPos pos, BlockState state, BlockPos from) {
+        if (level.getBlockEntity(pos) instanceof VideoSwitchBlockEntity be) {
+            int plug = be.getPlug(from);
+            if (plug != -1) {
+                return this.isRouted(state, be.getPlugSide(plug));
+            }
+        }
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            if (pos.relative(dir).equals(from)) {
+                return this.isRouted(state, dir);
+            }
+        }
+        return false;
+    }
+
+    //also runs when it flips
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        CableNetwork.markChanged(level, pos);
+        //far ends are too far to notice on their own
+        if (level.getBlockEntity(pos) instanceof VideoSwitchBlockEntity be) {
+            for (int i = 0; i < be.getPlugCount(); i++) {
+                BlockPos link = be.getLink(i);
+                if (link != null) {
+                    CableNetwork.markChanged(level, link);
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof VideoSwitchBlockEntity be) {
+            be.onBlockRemoved();
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+        CableNetwork.markChanged(level, pos);
+    }
+
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new VideoSwitchBlockEntity(pos, state);
+    }
+
+    @Override
+    public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide) return null;
+        return Utils.getTicker(type, VistaAero.VIDEO_SWITCH_TILE.get(), CablePlugBlockEntity::tick);
     }
 }

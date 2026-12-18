@@ -8,7 +8,7 @@ import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.mehvahdjukaar.vista_aero.VistaAero;
-import net.mehvahdjukaar.vista_aero.common.VideoCableConnectorBlockEntity;
+import net.mehvahdjukaar.vista_aero.common.CablePlugBlockEntity;
 import net.mehvahdjukaar.vista_aero.common.VideoCableItem;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -28,7 +28,7 @@ import org.joml.Vector3dc;
 import java.util.List;
 
 //cloned from aero spring sources
-public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnectorBlockEntity> {
+public class VideoCableRenderer implements BlockEntityRenderer<CablePlugBlockEntity> {
 
     private static final ResourceLocation TEXTURE = VistaAero.res("textures/block/video_cable.png");
 
@@ -48,15 +48,15 @@ public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnect
     }
 
     @Override
-    public void render(final VideoCableConnectorBlockEntity be, final float partialTicks, final PoseStack ps, final MultiBufferSource bufferSource, final int light, final int overlay) {
+    public void render(final CablePlugBlockEntity be, final float partialTicks, final PoseStack ps, final MultiBufferSource bufferSource, final int light, final int overlay) {
         BlockPos pos = be.getBlockPos();
-        for (int slot = 0; slot < 2; slot++) {
+        for (int slot = 0; slot < be.getPlugCount(); slot++) {
             BlockPos p = be.getLink(slot);
             //only one of the two draws it
             if (p == null || pos.asLong() > p.asLong()) {
                 continue;
             }
-            if (!(be.getLevel().getBlockEntity(p) instanceof VideoCableConnectorBlockEntity other)) continue;
+            if (!(be.getLevel().getBlockEntity(p) instanceof CablePlugBlockEntity other)) continue;
             int otherSlot = other.getPlug(pos);
             if (otherSlot == -1) continue;
 
@@ -64,7 +64,7 @@ public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnect
         }
     }
 
-    private void renderCable(final VideoCableConnectorBlockEntity be, final int slot, final VideoCableConnectorBlockEntity other, final int otherSlot,
+    private void renderCable(final CablePlugBlockEntity be, final int slot, final CablePlugBlockEntity other, final int otherSlot,
                              final PoseStack ps, final MultiBufferSource bufferSource, final int light) {
         final VertexConsumer buffer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
 
@@ -109,7 +109,7 @@ public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnect
                 otherCenter.sub(center, new Vector3d()),
                 normalA,
                 normalB,
-                VideoCableConnectorBlockEntity.getHandleLength(center.distance(otherCenter)) * stretch
+                CablePlugBlockEntity.getHandleLength(center.distance(otherCenter)) * stretch
         );
 
         final int totalPoints = splinePoints.size();
@@ -305,17 +305,17 @@ public class VideoCableRenderer implements BlockEntityRenderer<VideoCableConnect
     }
 
     @Override
-    public boolean shouldRender(final VideoCableConnectorBlockEntity blockEntity, final Vec3 vec3) {
+    public boolean shouldRender(final CablePlugBlockEntity blockEntity, final Vec3 vec3) {
         return true;
     }
 
     @Override
-    public boolean shouldRenderOffScreen(final VideoCableConnectorBlockEntity blockEntity) {
+    public boolean shouldRenderOffScreen(final CablePlugBlockEntity blockEntity) {
         return true;
     }
 
     @Override
-    public AABB getRenderBoundingBox(VideoCableConnectorBlockEntity blockEntity) {
+    public AABB getRenderBoundingBox(CablePlugBlockEntity blockEntity) {
         return AABB.INFINITE;
     }
 

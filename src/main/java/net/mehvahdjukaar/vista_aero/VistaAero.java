@@ -84,6 +84,10 @@ public class VistaAero {
                     .pushReaction(PushReaction.DESTROY)
                     .instabreak()));
 
+    public static final Supplier<BlockEntityType<VideoSwitchBlockEntity>> VIDEO_SWITCH_TILE =
+            RegHelper.registerBlockEntityType(res("video_switch"),
+                    VideoSwitchBlockEntity::new, VIDEO_SWITCH);
+
     private static final int EMPTY_LABEL_COLOR = 0xffddd3bb;
 
     private static final ResourceKey<CreativeModeTab> VISTA_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB,
@@ -104,6 +108,8 @@ public class VistaAero {
 
             ClientHelper.addBlockEntityRenderersRegistration(e ->
                     e.register(VIDEO_CABLE_CONNECTOR_TILE.get(), VideoCableRenderer::new));
+            ClientHelper.addBlockEntityRenderersRegistration(e ->
+                    e.register(VIDEO_SWITCH_TILE.get(), VideoCableRenderer::new));
             ClientHelper.addBlockEntityRenderersRegistration(e ->
                     e.register(BROADCAST_ANTENNA_TILE.get(), BroadcastAntennaRenderer::new));
             ClientHelper.addParticleRegistration(e ->

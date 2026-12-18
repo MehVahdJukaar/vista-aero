@@ -3,6 +3,7 @@ package net.mehvahdjukaar.vista_aero.common;
 import dev.ryanhcode.sable.Sable;
 import net.mehvahdjukaar.vista_aero.client.ClientCableItemHandler;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -31,12 +32,12 @@ public class VideoCableItem extends Item {
 
         if (player != null && player.isShiftKeyDown()) {
             if (level.isClientSide) {
-                ClientCableItemHandler.linkPos = null;
+                ClientCableItemHandler.clearPendingPos();
             }
             return InteractionResult.SUCCESS;
         }
 
-        if (!(level.getBlockEntity(pos) instanceof VideoCableConnectorBlockEntity be)) return super.useOn(context);
+        if (!(level.getBlockEntity(pos) instanceof CablePlugBlockEntity be)) return super.useOn(context);
         if (level.isClientSide) {
             ClientCableItemHandler.onUse(context, be);
         }
@@ -44,34 +45,37 @@ public class VideoCableItem extends Item {
     }
 
     @Nullable
-    public static String getLinkError(Level level, BlockPos firstPos, BlockPos pos) {
-        if (!(level.getBlockEntity(firstPos) instanceof VideoCableConnectorBlockEntity first) ||
-                !(level.getBlockEntity(pos) instanceof VideoCableConnectorBlockEntity be)) return "full";
+    public static String getLinkError(Level level, BlockPos firstPos, Direction firstSide, BlockPos pos, Direction side) {
+        if (!(level.getBlockEntity(firstPos) instanceof CablePlugBlockEntity first) ||
+                !(level.getBlockEntity(pos) instanceof CablePlugBlockEntity be)) return "full";
         if (be.getPlug(firstPos) != -1) return "already_linked";
         if (testExceedsRange(level, pos, firstPos)) {
             return "too_far";
         }
-        if (!be.hasFreePlug() || !first.hasFreePlug()) return "full";
-        if (first.pickPlugs(be) == null) {
+        if (be.getFreePlug(side) == -1 || first.getFreePlug(firstSide) == -1) {
+            return "full";
+        }
+        if (first.pickPlugs(firstSide, be, side) == null) {
             return "bent";
         }
         return null;
     }
 
-    public static void link(ServerPlayer player, BlockPos firstPos, BlockPos pos, InteractionHand hand) {
+    public static void link(ServerPlayer player, BlockPos firstPos, Direction firstSide, BlockPos pos, Direction side,
+                            InteractionHand hand) {
         Level level = player.level();
 
         ItemStack stack = player.getItemInHand(hand);
         if (!(stack.getItem() instanceof VideoCableItem)) return;
 
-        String error = getLinkError(level, firstPos, pos);
+        String error = getLinkError(level, firstPos, firstSide, pos, side);
         if (error != null) {
             fail(player, error);
             return;
         }
-        var first = (VideoCableConnectorBlockEntity) level.getBlockEntity(firstPos);
-        var be = (VideoCableConnectorBlockEntity) level.getBlockEntity(pos);
-        int[] plugs = first.pickPlugs(be);
+        var first = (CablePlugBlockEntity) level.getBlockEntity(firstPos);
+        var be = (CablePlugBlockEntity) level.getBlockEntity(pos);
+        int[] plugs = first.pickPlugs(firstSide, be, side);
 
         first.link(plugs[0], be, plugs[1]);
         level.playSound(null, firstPos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.5f, 1f);

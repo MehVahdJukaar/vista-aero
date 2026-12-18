@@ -1,21 +1,16 @@
 package net.mehvahdjukaar.vista_aero.common;
 
 import com.mojang.serialization.MapCodec;
-import dev.ryanhcode.sable.api.block.BlockSubLevelAssemblyListener;
 import net.mehvahdjukaar.moonlight.api.util.Utils;
 import net.mehvahdjukaar.moonlight.api.util.math.MthUtils;
 import net.mehvahdjukaar.vista.common.cable.CableNetwork;
-import net.mehvahdjukaar.vista.common.cable.ICableNode;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -30,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.EnumMap;
 import java.util.List;
 
-public class VideoCableConnectorBlock extends FaceAttachedHorizontalDirectionalBlock implements EntityBlock, ICableNode, BlockSubLevelAssemblyListener {
+public class VideoCableConnectorBlock extends FaceAttachedHorizontalDirectionalBlock implements ICablePlugBlock {
 
     public static final MapCodec<VideoCableConnectorBlock> CODEC = simpleCodec(VideoCableConnectorBlock::new);
 
@@ -85,11 +80,8 @@ public class VideoCableConnectorBlock extends FaceAttachedHorizontalDirectionalB
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if ((!state.is(newState.getBlock())) && level.getBlockEntity(pos) instanceof VideoCableConnectorBlockEntity be && !be.assembling) {
-            int cut = be.unlinkAll();
-            if (cut > 0) {
-                popResource(level, pos, new ItemStack(VistaAero.VIDEO_CABLE.get(), cut));
-            }
+        if ((!state.is(newState.getBlock())) && level.getBlockEntity(pos) instanceof VideoCableConnectorBlockEntity be) {
+            be.onBlockRemoved();
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
         CableNetwork.markChanged(level, pos);
@@ -105,28 +97,6 @@ public class VideoCableConnectorBlock extends FaceAttachedHorizontalDirectionalB
         if (level.isClientSide) {
             return null;
         }
-        return Utils.getTicker(type, VistaAero.VIDEO_CABLE_CONNECTOR_TILE.get(), VideoCableConnectorBlockEntity::tick);
+        return Utils.getTicker(type, VistaAero.VIDEO_CABLE_CONNECTOR_TILE.get(), CablePlugBlockEntity::tick);
     }
-
-    @Override
-    public void beforeMove(final ServerLevel originLevel, final ServerLevel newLevel, final BlockState newState, final BlockPos oldPos, final BlockPos newPos) {
-        if (newLevel.getBlockEntity(oldPos) instanceof final VideoCableConnectorBlockEntity cable) {
-            cable.assembling = true;
-        }
-    }
-
-    @Override
-    public void afterMove(final ServerLevel oldLevel, final ServerLevel newLevel, final BlockState state, final BlockPos oldPos, final BlockPos newPos) {
-        if (newLevel.getBlockEntity(newPos) instanceof final VideoCableConnectorBlockEntity cable) {
-            for (int i = 0; i < 2; i++) {
-                BlockPos l = cable.getLink(i);
-                if (l != null && newLevel.getBlockEntity(l) instanceof VideoCableConnectorBlockEntity partner) {
-                    partner.setPartnerPos(oldPos, newPos);
-                }
-            }
-            CableNetwork.markChanged(newLevel, newPos);
-        }
-    }
-
-
 }
