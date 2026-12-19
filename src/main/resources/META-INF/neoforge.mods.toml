@@ -8,8 +8,8 @@ issueTrackerURL = "${mod_github}/issues"
 modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
-authors = "${mod_authors}"
-credits = "${mod_credits}"
+authors = "MehVahdJukaar, Plantkillable"
+credits = "MehVahdJukaar, Plantkillable"
 description = '''Vista addon for Create Aeronautics'''
 logoFile = "icon.png"
 
