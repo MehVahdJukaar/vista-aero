@@ -1,14 +1,19 @@
 package net.mehvahdjukaar.vista_aero.common;
 
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.simibubi.create.foundation.utility.CreateLang;
 import dev.ryanhcode.sable.Sable;
 import net.createmod.catnip.data.Couple;
+import net.createmod.catnip.lang.LangBuilder;
 import net.mehvahdjukaar.vista.common.cable.CableNetwork;
 import net.mehvahdjukaar.vista_aero.VistaAero;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -22,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
 
-public class BroadcastAntennaBlockEntity extends BlockEntity {
+public class BroadcastAntennaBlockEntity extends BlockEntity implements IHaveGoggleInformation {
 
     private static final float PARTICLE_SPEED = 0.08f;
     private static final int BASE_RANGE = 64;
@@ -137,8 +142,25 @@ public class BroadcastAntennaBlockEntity extends BlockEntity {
         return rods;
     }
 
+    private int computeRange() {
+        return BASE_RANGE + RANGE_PER_ROD * countRods();
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        new LangBuilder(VistaAero.MOD_ID).translate("gui.goggles.antenna_stats")
+                .forGoggles(tooltip);
+        new LangBuilder(VistaAero.MOD_ID).translate("gui.goggles.antenna_range")
+                .style(ChatFormatting.GRAY)
+                .forGoggles(tooltip);
+        new LangBuilder(VistaAero.MOD_ID).translate("gui.goggles.blocks", CreateLang.number(computeRange()).component())
+                .style(ChatFormatting.AQUA)
+                .forGoggles(tooltip, 1);
+        return true;
+    }
+
     private void updateRange() {
-        int newRange = BASE_RANGE + RANGE_PER_ROD * countRods();
+        int newRange = computeRange();
         if (newRange == range) {
             return;
         }
