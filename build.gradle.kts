@@ -18,9 +18,18 @@ dependencies {
     compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:1.6.0")
 }
 
-//or it would publish on vistas page
 upload {
-    forEach {
+    curseforge {
+        projectId.set("1889739")
+    }
+    //or it would publish on vistas page
+    modrinth {
         projectId.set(null as String?)
     }
+}
+
+//publish all is just for vista
+if (gradle.startParameter.taskNames.any { it.endsWith("buildAndPublishAll") }) {
+    tasks.matching { it.name == "curseforge" || it.name == "modrinth" || it.name.startsWith("publish") }
+        .configureEach { enabled = false }
 }
