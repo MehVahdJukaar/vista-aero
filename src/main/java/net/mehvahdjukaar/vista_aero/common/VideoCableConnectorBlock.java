@@ -87,16 +87,7 @@ public class VideoCableConnectorBlock extends DirectionalBlock implements ICable
 
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
-        Direction facing = state.getValue(FACING);
-
-        if (facing.getAxis() == Direction.Axis.Y) {
-            boolean quarterTurn = rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90;
-            if (quarterTurn) {
-                return state.cycle(TWISTED);
-            }
-            return state;
-        }
-        return state.setValue(FACING, rotation.rotate(facing));
+        return rotateAround(state, Direction.UP, rotation);
     }
 
     @Override
@@ -106,10 +97,31 @@ public class VideoCableConnectorBlock extends DirectionalBlock implements ICable
 
     @Override
     public Optional<BlockState> getRotatedState(BlockState state, LevelAccessor world, BlockPos pos, Rotation rotation, Direction axis, @Nullable Vec3 hit) {
-        if (axis.getAxis() == state.getValue(FACING).getAxis() && rotation != Rotation.CLOCKWISE_180) {
-            return Optional.of(state.cycle(TWISTED));
+        return Optional.of(rotateAround(state, axis, rotation));
+    }
+
+    @Override
+    public void onRotated(BlockState newState, BlockState oldState, LevelAccessor world, BlockPos pos, Rotation rotation, Direction axis, @Nullable Vec3 hit) {
+        if (!world.isClientSide() && world.getBlockEntity(pos) instanceof CablePlugBlockEntity be) {
+            be.snapBrokenCables();
         }
-        return Optional.empty();
+    }
+
+    private static BlockState rotateAround(BlockState state, Direction axis, Rotation rotation) {
+        Direction d = turn(state.getValue(FACING), axis, rotation);
+        Direction plug = turn(getPlugDir(state), axis, rotation);
+        BlockState untwisted = state.setValue(FACING, d).setValue(TWISTED, false);
+        return untwisted.setValue(TWISTED, getPlugDir(untwisted).getAxis() != plug.getAxis());
+    }
+
+    private static Direction turn(Direction d, Direction axis, Rotation rotation) {
+        if (d.getAxis() == axis.getAxis()) return d;
+        boolean clockwise = (rotation == Rotation.CLOCKWISE_90) == (axis.getAxisDirection() == Direction.AxisDirection.POSITIVE);
+        return switch (rotation) {
+            case NONE -> d;
+            case CLOCKWISE_180 -> d.getOpposite();
+            default -> clockwise ? d.getClockWise(axis.getAxis()) : d.getCounterClockWise(axis.getAxis());
+        };
     }
 
     public static Direction getPlugDir(BlockState state) {

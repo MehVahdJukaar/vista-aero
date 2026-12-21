@@ -182,10 +182,28 @@ public abstract class CablePlugBlockEntity extends BlockEntity {
                 continue;
             }
 
-            if (VideoCableItem.testExceedsRange(level, pos, p) || !tile.canBendTo(i, other, j)) {
+            if (tile.isOverstretched(i, other, j)) {
                 tile.snap(i, other, j);
             }
         }
+    }
+
+    public void snapBrokenCables() {
+        for (int i = 0; i < plugs.length; i++) {
+            BlockPos p = plugs[i];
+
+            if (p == null || !(level.getBlockEntity(p) instanceof CablePlugBlockEntity other)) {
+                continue;
+            }
+            int j = other.getPlug(worldPosition);
+            if (j != -1 && this.isOverstretched(i, other, j)) {
+                this.snap(i, other, j);
+            }
+        }
+    }
+
+    private boolean isOverstretched(int plug, CablePlugBlockEntity other, int otherPlug) {
+        return VideoCableItem.testExceedsRange(level, worldPosition, other.worldPosition) || !this.canBendTo(plug, other, otherPlug);
     }
 
     private void snap(int plug, CablePlugBlockEntity other, int otherPlug) {
