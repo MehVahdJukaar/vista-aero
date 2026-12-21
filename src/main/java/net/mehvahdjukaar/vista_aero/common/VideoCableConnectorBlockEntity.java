@@ -4,7 +4,6 @@ import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.Vec3;
 
 public class VideoCableConnectorBlockEntity extends CablePlugBlockEntity {
@@ -15,16 +14,14 @@ public class VideoCableConnectorBlockEntity extends CablePlugBlockEntity {
 
     @Override
     public Vec3 getPlugDir(int plug) {
-        BlockState state = this.getBlockState();
-        Direction dir = state.getValue(VideoCableConnectorBlock.FACE) == AttachFace.WALL ?
-                Direction.DOWN : state.getValue(VideoCableConnectorBlock.FACING);
+        Direction dir = VideoCableConnectorBlock.getPlugDir(this.getBlockState());
         if (plug == 1) dir = dir.getOpposite();
         return Vec3.atLowerCornerOf(dir.getNormal());
     }
 
     @Override
     public Vec3 getNormal() {
-        return Vec3.atLowerCornerOf(VideoCableConnectorBlock.getFacing(this.getBlockState()).getNormal());
+        return Vec3.atLowerCornerOf(this.getBlockState().getValue(VideoCableConnectorBlock.FACING).getNormal());
     }
 
     @Override

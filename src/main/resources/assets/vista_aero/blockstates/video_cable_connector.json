@@ -1,56 +1,57 @@
 {
   "variants": {
-    "face=floor,facing=north": {
+    "facing=up,twisted=false": {
       "model": "vista_aero:block/video_cable_connector"
     },
-    "face=floor,facing=east": {
+    "facing=up,twisted=true": {
       "model": "vista_aero:block/video_cable_connector",
       "y": 90
     },
-    "face=floor,facing=south": {
-      "model": "vista_aero:block/video_cable_connector",
-      "y": 180
-    },
-    "face=floor,facing=west": {
-      "model": "vista_aero:block/video_cable_connector",
-      "y": 270
-    },
-    "face=wall,facing=north": {
-      "model": "vista_aero:block/video_cable_connector",
-      "x": 90
-    },
-    "face=wall,facing=east": {
-      "model": "vista_aero:block/video_cable_connector",
-      "x": 90,
-      "y": 90
-    },
-    "face=wall,facing=south": {
-      "model": "vista_aero:block/video_cable_connector",
-      "x": 90,
-      "y": 180
-    },
-    "face=wall,facing=west": {
-      "model": "vista_aero:block/video_cable_connector",
-      "x": 90,
-      "y": 270
-    },
-    "face=ceiling,facing=north": {
+    "facing=down,twisted=false": {
       "model": "vista_aero:block/video_cable_connector",
       "x": 180
     },
-    "face=ceiling,facing=east": {
+    "facing=down,twisted=true": {
       "model": "vista_aero:block/video_cable_connector",
       "x": 180,
       "y": 90
     },
-    "face=ceiling,facing=south": {
+    "facing=north,twisted=false": {
+      "model": "vista_aero:block/video_cable_connector_horizontal",
+      "x": 90
+    },
+    "facing=north,twisted=true": {
       "model": "vista_aero:block/video_cable_connector",
-      "x": 180,
+      "x": 90
+    },
+    "facing=east,twisted=false": {
+      "model": "vista_aero:block/video_cable_connector_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,twisted=true": {
+      "model": "vista_aero:block/video_cable_connector",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,twisted=false": {
+      "model": "vista_aero:block/video_cable_connector_horizontal",
+      "x": 90,
       "y": 180
     },
-    "face=ceiling,facing=west": {
+    "facing=south,twisted=true": {
       "model": "vista_aero:block/video_cable_connector",
-      "x": 180,
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,twisted=false": {
+      "model": "vista_aero:block/video_cable_connector_horizontal",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,twisted=true": {
+      "model": "vista_aero:block/video_cable_connector",
+      "x": 90,
       "y": 270
     }
   }

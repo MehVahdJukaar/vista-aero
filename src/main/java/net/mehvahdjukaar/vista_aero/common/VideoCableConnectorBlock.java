@@ -1,33 +1,38 @@
 package net.mehvahdjukaar.vista_aero.common;
 
 import com.mojang.serialization.MapCodec;
+import net.mehvahdjukaar.moonlight.api.block.IRotatable;
 import net.mehvahdjukaar.moonlight.api.util.Utils;
 import net.mehvahdjukaar.moonlight.api.util.math.MthUtils;
 import net.mehvahdjukaar.vista.common.cable.CableNetwork;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
+import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Optional;
 
-public class VideoCableConnectorBlock extends FaceAttachedHorizontalDirectionalBlock implements ICablePlugBlock {
+public class VideoCableConnectorBlock extends DirectionalBlock implements ICablePlugBlock, IRotatable {
 
     public static final MapCodec<VideoCableConnectorBlock> CODEC = simpleCodec(VideoCableConnectorBlock::new);
+    public static final BooleanProperty TWISTED = BooleanProperty.create("twisted");
 
     private static final EnumMap<Direction, VoxelShape> SHAPES = MthUtils.getAllRotatedVoxelShapes(
             Block.box(4, 4, 11, 12, 12, 16));
@@ -35,8 +40,8 @@ public class VideoCableConnectorBlock extends FaceAttachedHorizontalDirectionalB
     public VideoCableConnectorBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any()
-                .setValue(FACE, AttachFace.FLOOR)
-                .setValue(FACING, Direction.NORTH));
+                .setValue(FACING, Direction.UP)
+                .setValue(TWISTED, false));
     }
 
     @Override
@@ -46,23 +51,77 @@ public class VideoCableConnectorBlock extends FaceAttachedHorizontalDirectionalB
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACE, FACING);
+        builder.add(FACING, TWISTED);
+    }
+
+    @Override
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
+        Direction face = context.getClickedFace();
+        boolean twisted = face.getAxis() == Direction.Axis.Y && context.getHorizontalDirection().getAxis() == Direction.Axis.X;
+        BlockState state = this.defaultBlockState().setValue(FACING, face).setValue(TWISTED, twisted);
+        if (state.canSurvive(context.getLevel(), context.getClickedPos())) {
+            return state;
+        }
+        return null;
     }
 
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-        Direction normal = getConnectedDirection(state);
-        return canSupportCenter(level, pos.relative(normal.getOpposite()), normal);
+        Direction n = state.getValue(FACING);
+        return canSupportCenter(level, pos.relative(n.getOpposite()), n);
     }
 
+    @Override
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        if (direction == state.getValue(FACING).getOpposite() && !state.canSurvive(level, pos)) {
+            return Blocks.AIR.defaultBlockState();
+        }
+
+        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
+    }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPES.get(getConnectedDirection(state));
+        return SHAPES.get(state.getValue(FACING));
     }
 
-    public static Direction getFacing(BlockState state) {
-        return getConnectedDirection(state);
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        Direction facing = state.getValue(FACING);
+
+        if (facing.getAxis() == Direction.Axis.Y) {
+            boolean quarterTurn = rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90;
+            if (quarterTurn) {
+                return state.cycle(TWISTED);
+            }
+            return state;
+        }
+        return state.setValue(FACING, rotation.rotate(facing));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
+    @Override
+    public Optional<BlockState> getRotatedState(BlockState state, LevelAccessor world, BlockPos pos, Rotation rotation, Direction axis, @Nullable Vec3 hit) {
+        if (axis.getAxis() == state.getValue(FACING).getAxis() && rotation != Rotation.CLOCKWISE_180) {
+            return Optional.of(state.cycle(TWISTED));
+        }
+        return Optional.empty();
+    }
+
+    public static Direction getPlugDir(BlockState state) {
+        Direction facing = state.getValue(FACING);
+        //boolean twisted = state.getValue(TWISTED) && facing != Direction.UP;
+        boolean twisted = state.getValue(TWISTED);
+        if (facing.getAxis() == Direction.Axis.Y) return twisted ? Direction.EAST : Direction.NORTH;
+        if ((twisted)) {
+            return Direction.DOWN;
+        } else {
+            return facing.getClockWise();
+        }
     }
 
     @Override
@@ -73,7 +132,9 @@ public class VideoCableConnectorBlock extends FaceAttachedHorizontalDirectionalB
         if (level.getBlockEntity(pos) instanceof VideoCableConnectorBlockEntity be) {
             for (int i = 0; i < 2; i++) {
                 BlockPos link = be.getLink(i);
-                if (link != null) out.add(link);
+                if (link != null) {
+                    out.add(link);
+                }
             }
         }
     }
