@@ -1,14 +1,17 @@
 package net.mehvahdjukaar.vista_aero.common;
 
 import com.mojang.serialization.MapCodec;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import net.mehvahdjukaar.moonlight.api.block.IRotatable;
 import net.mehvahdjukaar.moonlight.api.util.Utils;
 import net.mehvahdjukaar.moonlight.api.util.math.MthUtils;
-import net.mehvahdjukaar.vista.common.cable.CableNetwork;
+import net.mehvahdjukaar.vista.common.cable.*;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -29,7 +32,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Optional;
 
-public class VideoCableConnectorBlock extends DirectionalBlock implements ICablePlugBlock, IRotatable {
+public class VideoCableConnectorBlock extends DirectionalBlock implements ICablePlugBlock, IRotatable, IWrenchable {
 
     public static final MapCodec<VideoCableConnectorBlock> CODEC = simpleCodec(VideoCableConnectorBlock::new);
     public static final BooleanProperty TWISTED = BooleanProperty.create("twisted");
@@ -68,7 +71,15 @@ public class VideoCableConnectorBlock extends DirectionalBlock implements ICable
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         Direction n = state.getValue(FACING);
-        return canSupportCenter(level, pos.relative(n.getOpposite()), n);
+        BlockPos behind = pos.relative(n.getOpposite());
+        return isOnCableNetwork(level, behind) || canSupportCenter(level, behind, n);
+    }
+
+    private static boolean isOnCableNetwork(LevelReader level, BlockPos pos) {
+        Block block = level.getBlockState(pos).getBlock();
+        if (block instanceof ICableNode || block instanceof ICableDeviceProvider) return true;
+        BlockEntity be = level.getBlockEntity(pos);
+        return be instanceof ICableSource || be instanceof ICableReceiver;
     }
 
     @Override
@@ -105,6 +116,21 @@ public class VideoCableConnectorBlock extends DirectionalBlock implements ICable
         if (!world.isClientSide() && world.getBlockEntity(pos) instanceof CablePlugBlockEntity be) {
             be.snapBrokenCables();
         }
+    }
+
+    @Override
+    public BlockState getRotatedBlockState(BlockState originalState, Direction targetedFace) {
+        return originalState.cycle(TWISTED);
+    }
+
+    @Override
+    public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+        InteractionResult result = IWrenchable.super.onWrenched(state, context);
+        Level level = context.getLevel();
+        if (!level.isClientSide() && level.getBlockEntity(context.getClickedPos()) instanceof CablePlugBlockEntity be) {
+            be.snapBrokenCables();
+        }
+        return result;
     }
 
     private static BlockState rotateAround(BlockState state, Direction axis, Rotation rotation) {
