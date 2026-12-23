@@ -23,7 +23,7 @@ upload {
         projectId.set("1889739")
         dependencies {
             required("selene")
-            required("cameramod")
+            required("vista")
             required("create")
             required("create-aeronautics")
         }
