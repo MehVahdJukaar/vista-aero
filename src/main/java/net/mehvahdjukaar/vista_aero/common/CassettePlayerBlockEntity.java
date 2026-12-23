@@ -2,11 +2,11 @@ package net.mehvahdjukaar.vista_aero.common;
 
 import net.mehvahdjukaar.moonlight.api.block.ItemDisplayTile;
 import net.mehvahdjukaar.vista.VistaMod;
-import net.mehvahdjukaar.vista.common.broadcast.VideoContent;
+import net.mehvahdjukaar.vista.api.ITvCassette;
+import net.mehvahdjukaar.vista.api.VideoContent;
 import net.mehvahdjukaar.vista.common.cable.CableChannel;
 import net.mehvahdjukaar.vista.common.cable.CableNetwork;
 import net.mehvahdjukaar.vista.common.cable.ICableSource;
-import net.mehvahdjukaar.vista.common.cassette.ITvCassette;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
