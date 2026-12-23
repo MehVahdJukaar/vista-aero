@@ -39,6 +39,19 @@ public class CassettePlayerBlock extends BaseEntityBlock {
 
 
     @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof CassettePlayerBlockEntity tile) {
+            return tile.getComparatorOutput();
+        }
+        return 0;
+    }
+
+    @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hitResult) {
         if (level.getBlockEntity(pos) instanceof CassettePlayerBlockEntity t) {

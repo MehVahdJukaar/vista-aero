@@ -31,6 +31,12 @@ public class CassettePlayerBlockEntity extends ItemDisplayTile implements ICable
         super(VistaAero.CASSETTE_PLAYER_TILE.get(), pos, state);
     }
 
+    public int getComparatorOutput() {
+        ItemStack displayed = this.getDisplayedItem();
+        if (displayed.getItem() instanceof ITvCassette tc) return tc.getAnalogSignalStrengthInTv(displayed);
+        return 0;
+    }
+
     @Override
     public void addChannels(List<CableChannel> channels) {
         VideoContent content = VideoContent.of(this.getDisplayedItem());
