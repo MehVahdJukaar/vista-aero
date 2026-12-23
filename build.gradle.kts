@@ -21,10 +21,20 @@ dependencies {
 upload {
     curseforge {
         projectId.set("1889739")
+        dependencies {
+            required("selene")
+            required("cameramod")
+            required("create")
+            required("create-aeronautics")
+        }
     }
     //or it would publish on vistas page
     modrinth {
         projectId.set(null as String?)
+    }
+    forEach {
+        changelog = file("changelog.md").readText()
+        versionName = "${mod.id.get()}-${mod.version.get()}-neoforge"
     }
 }
 
