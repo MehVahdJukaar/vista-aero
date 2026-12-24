@@ -77,6 +77,11 @@ public class CassettePlayerBlockEntity extends ItemDisplayTile implements ICable
 
     @Override
     public void serverSideUpdateWhenChanged(HolderLookup.Provider registries) {
+        BlockState state = this.getBlockState();
+        boolean hasTape = !this.getDisplayedItem().isEmpty();
+        if (state.getValue(CassettePlayerBlock.HAS_TAPE) != hasTape) {
+            level.setBlock(worldPosition, state.setValue(CassettePlayerBlock.HAS_TAPE, hasTape), Block.UPDATE_ALL);
+        }
         CableNetwork.markChanged(level, worldPosition);
     }
 

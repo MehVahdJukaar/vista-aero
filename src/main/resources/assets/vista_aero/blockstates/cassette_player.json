@@ -1,7 +1,94 @@
 {
   "variants": {
-    "": {
+    "face=floor,facing=north,has_tape=false": {
       "model": "vista_aero:block/cassette_player"
+    },
+    "face=floor,facing=north,has_tape=true": {
+      "model": "vista_aero:block/cassette_player_on"
+    },
+    "face=floor,facing=east,has_tape=false": {
+      "model": "vista_aero:block/cassette_player",
+      "y": 90
+    },
+    "face=floor,facing=east,has_tape=true": {
+      "model": "vista_aero:block/cassette_player_on",
+      "y": 90
+    },
+    "face=floor,facing=south,has_tape=false": {
+      "model": "vista_aero:block/cassette_player",
+      "y": 180
+    },
+    "face=floor,facing=south,has_tape=true": {
+      "model": "vista_aero:block/cassette_player_on",
+      "y": 180
+    },
+    "face=floor,facing=west,has_tape=false": {
+      "model": "vista_aero:block/cassette_player",
+      "y": 270
+    },
+    "face=floor,facing=west,has_tape=true": {
+      "model": "vista_aero:block/cassette_player_on",
+      "y": 270
+    },
+    "face=wall,facing=north,has_tape=false": {
+      "model": "vista_aero:block/cassette_player_edge"
+    },
+    "face=wall,facing=north,has_tape=true": {
+      "model": "vista_aero:block/cassette_player_edge_on"
+    },
+    "face=wall,facing=east,has_tape=false": {
+      "model": "vista_aero:block/cassette_player_edge",
+      "y": 90
+    },
+    "face=wall,facing=east,has_tape=true": {
+      "model": "vista_aero:block/cassette_player_edge_on",
+      "y": 90
+    },
+    "face=wall,facing=south,has_tape=false": {
+      "model": "vista_aero:block/cassette_player_edge",
+      "y": 180
+    },
+    "face=wall,facing=south,has_tape=true": {
+      "model": "vista_aero:block/cassette_player_edge_on",
+      "y": 180
+    },
+    "face=wall,facing=west,has_tape=false": {
+      "model": "vista_aero:block/cassette_player_edge",
+      "y": 270
+    },
+    "face=wall,facing=west,has_tape=true": {
+      "model": "vista_aero:block/cassette_player_edge_on",
+      "y": 270
+    },
+    "face=ceiling,facing=north,has_tape=false": {
+      "model": "vista_aero:block/cassette_player"
+    },
+    "face=ceiling,facing=north,has_tape=true": {
+      "model": "vista_aero:block/cassette_player_on"
+    },
+    "face=ceiling,facing=east,has_tape=false": {
+      "model": "vista_aero:block/cassette_player",
+      "y": 90
+    },
+    "face=ceiling,facing=east,has_tape=true": {
+      "model": "vista_aero:block/cassette_player_on",
+      "y": 90
+    },
+    "face=ceiling,facing=south,has_tape=false": {
+      "model": "vista_aero:block/cassette_player",
+      "y": 180
+    },
+    "face=ceiling,facing=south,has_tape=true": {
+      "model": "vista_aero:block/cassette_player_on",
+      "y": 180
+    },
+    "face=ceiling,facing=west,has_tape=false": {
+      "model": "vista_aero:block/cassette_player",
+      "y": 270
+    },
+    "face=ceiling,facing=west,has_tape=true": {
+      "model": "vista_aero:block/cassette_player_on",
+      "y": 270
     }
   }
 }

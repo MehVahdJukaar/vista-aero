@@ -6,6 +6,7 @@ import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
 import net.mehvahdjukaar.moonlight.api.platform.network.NetworkHelper;
 import net.mehvahdjukaar.vista.VistaMod;
 import net.mehvahdjukaar.vista.VistaModClient;
+import net.mehvahdjukaar.vista.api.ITvCassette;
 import net.mehvahdjukaar.vista.api.VistaClientApi;
 import net.mehvahdjukaar.vista_aero.client.*;
 import net.mehvahdjukaar.vista_aero.common.*;
@@ -16,6 +17,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -72,6 +74,7 @@ public class VistaAero {
             () -> new CassettePlayerBlock(Block.Properties.of()
                     .sound(SoundType.WOOD)
                     .mapColor(MapColor.COLOR_BROWN)
+                    .noOcclusion()
                     .strength(1.5F)));
 
     public static final Supplier<BlockEntityType<CassettePlayerBlockEntity>> CASSETTE_PLAYER_TILE =
@@ -87,8 +90,6 @@ public class VistaAero {
     public static final Supplier<BlockEntityType<VideoSwitchBlockEntity>> VIDEO_SWITCH_TILE =
             RegHelper.registerBlockEntityType(res("video_switch"),
                     VideoSwitchBlockEntity::new, VIDEO_SWITCH);
-
-    private static final int EMPTY_LABEL_COLOR = 0xffddd3bb;
 
     private static final ResourceKey<CreativeModeTab> VISTA_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB,
             ResourceLocation.fromNamespaceAndPath("vista", "vista"));
@@ -121,8 +122,6 @@ public class VistaAero {
                 ClientHelper.registerRenderType(CASSETTE_PLAYER.get(), RenderType.cutout());
                 ClientHelper.registerRenderType(VIDEO_SWITCH.get(), RenderType.cutout());
             });
-            ClientHelper.addItemColorsRegistration(e ->
-                    e.register((stack, i) -> EMPTY_LABEL_COLOR, CASSETTE_PLAYER.get()));
             ClientHelper.addBlockColorsRegistration(VistaAero::registerBlockColors);
         }
     }
@@ -138,12 +137,10 @@ public class VistaAero {
     private static void registerBlockColors(ClientHelper.BlockColorEvent event) {
         event.register((state, level, pos, i) -> {
             if (level != null && pos != null && level.getBlockEntity(pos) instanceof CassettePlayerBlockEntity tile) {
-                var tape = tile.getDisplayedItem().get(VistaMod.CASSETTE_TAPE_COMPONENT.get());
-                if (tape != null) {
-                    return 0xff000000 | tape.value().color();
-                }
+                ItemStack stack = tile.getDisplayedItem();
+                if (stack.getItem() instanceof ITvCassette tc) return tc.getLabelColor(stack);
             }
-            return EMPTY_LABEL_COLOR;
+            return -1;
         }, CASSETTE_PLAYER.get());
     }
 }

@@ -1,81 +1,85 @@
 {
+  "credit": "Made with Blockbench",
   "parent": "minecraft:block/block",
   "textures": {
+    "front": "vista_aero:block/cassette_player/face_off",
+    "back": "vista_aero:block/cassette_player/face_off",
     "side": "vista_aero:block/cassette_player/side",
-    "overlay": "vista_aero:block/cassette_player/side_overlay",
-    "top": "vista_aero:block/cassette_player/top",
-    "particle": "vista_aero:block/cassette_player/top"
+    "top": "vista_aero:block/cassette_player/top_off",
+    "bottom": "vista_aero:block/cassette_player/bottom",
+    "particle": "vista_aero:block/cassette_player/face_off"
   },
   "elements": [
     {
       "from": [
         0,
         0,
-        0
+        4
       ],
       "to": [
         16,
         16,
-        16
+        12
       ],
       "faces": {
         "north": {
-          "texture": "#side",
-          "cullface": "north"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#front"
         },
         "south": {
-          "texture": "#side",
-          "cullface": "south"
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#back"
         },
         "east": {
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ],
           "texture": "#side",
           "cullface": "east"
         },
         "west": {
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ],
           "texture": "#side",
           "cullface": "west"
         },
         "up": {
+          "uv": [
+            0,
+            4,
+            16,
+            12
+          ],
           "texture": "#top",
+          "rotation": 180,
           "cullface": "up"
         },
         "down": {
-          "texture": "#top",
+          "uv": [
+            0,
+            4,
+            16,
+            12
+          ],
+          "texture": "#bottom",
           "cullface": "down"
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        16,
-        16
-      ],
-      "faces": {
-        "north": {
-          "texture": "#overlay",
-          "cullface": "north",
-          "tintindex": 0
-        },
-        "south": {
-          "texture": "#overlay",
-          "cullface": "south",
-          "tintindex": 0
-        },
-        "east": {
-          "texture": "#overlay",
-          "cullface": "east",
-          "tintindex": 0
-        },
-        "west": {
-          "texture": "#overlay",
-          "cullface": "west",
-          "tintindex": 0
         }
       }
     }

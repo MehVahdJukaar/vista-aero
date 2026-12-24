@@ -1,1 +1,1 @@
-misc improvements
+- improved cassette player and better textures
