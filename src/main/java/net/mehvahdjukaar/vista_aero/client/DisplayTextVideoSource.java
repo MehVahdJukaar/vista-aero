@@ -13,8 +13,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FormattedCharSequence;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public record DisplayTextVideoSource(DisplayTextContent content) implements IVideoSource {
@@ -26,39 +26,47 @@ public record DisplayTextVideoSource(DisplayTextContent content) implements IVid
         TextTexture texture = DynamicTextureRenderer.requestTexture(id, () -> new TextTexture(id, size.x() * 8, size.y() * 8));
         if (texture == null) return ctx.getNoise();
         if (ctx.shouldUpdate()) {
-            texture.setLines(content.lines());
+            texture.setContent(content);
             texture.setUpdateNextTick(true);
         }
         return ctx.getTexture(id);
     }
 
     private static class TextTexture extends RenderableDynamicTexture {
-        private final long[] changedTime = new long[DisplayTextContent.LINES];
-        private List<Component> lines = DisplayTextContent.EMPTY.lines();
+        private final List<FlapTextLine> flapLines = new ArrayList<>();
+        private DisplayTextContent content = new DisplayTextContent(List.of(), 0);
 
         public TextTexture(ResourceLocation id, int width, int height) {
             super(id, width, height, (TextTexture t) -> t.draw());
         }
 
-        private void setLines(List<Component> newLines) {
-            for (int i = 0; i < newLines.size(); i++) {
-                if (!newLines.get(i).equals(this.lines.get(i))) {
-                    this.changedTime[i] = Minecraft.getInstance().level.getGameTime();
-                }
+        private void setContent(DisplayTextContent content) {
+            this.content = content;
+            List<Component> lines = content.lines();
+            while (flapLines.size() < lines.size()) {
+                flapLines.add(new FlapTextLine());
             }
-            this.lines = newLines;
+            for (int i = 0; i < flapLines.size(); i++) {
+                flapLines.get(i).setText(i < lines.size() ? lines.get(i) : Component.empty());
+            }
         }
 
         private void draw() {
-            Font font = Minecraft.getInstance().font;
+            Minecraft mc = Minecraft.getInstance();
+            Font font = mc.font;
+            List<Component> lines = content.lines();
             int w = 0;
 
             for (Component c : lines) {
                 w = Math.max(w, font.width(c));
             }
-            float scale = Math.min(getWidth() / (w + 4f), getHeight() / 36f);
+            float scale = Math.min(getWidth() / (w + 4F), getHeight() / (Math.max(3, lines.size()) * 10 + 6f));
             int h = (int) (getHeight() / scale);
-            int[] y = {-4, 2 - h / 2, h / 2 - 10};
+            int y = switch (content.align()) {
+                case 1 -> 2 - h / 2;
+                case 2 -> h / 2 - lines.size() * 10;
+                default -> 1 - lines.size() * 5;
+            };
 
             DynamicTextureRenderer.drawAsInGUI(this, g -> {
                 RenderSystem.disableCull();
@@ -67,19 +75,13 @@ public record DisplayTextVideoSource(DisplayTextContent content) implements IVid
                 g.pose().translate(8, 8, 0);
                 g.pose().scale(16 * scale / getWidth(), -16 * scale / getHeight(), 1);
                 for (int i = 0; i < lines.size(); i++) {
-                    Component c = lines.get(i);
-                    g.drawString(font, typed(c, changedTime[i]), -font.width(c) / 2, y[i], -1, false);
+                    FlapTextLine line = flapLines.get(i);
+                    line.tick(mc.level.random);
+                    line.draw(g, font, -font.width(lines.get(i)) / 2, y + i * 10, i);
                 }
                 g.flush();
                 RenderSystem.enableCull();
             });
-        }
-
-        private FormattedCharSequence typed(Component line, long startTime) {
-            return sink -> {
-                long[] left = {Minecraft.getInstance().level.getGameTime() - startTime};
-                return line.getVisualOrderText().accept((i, style, c) -> (left[0]-- > 0) && sink.accept(i, style, c));
-            };
         }
     }
 }

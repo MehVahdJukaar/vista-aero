@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class TvDisplayTarget extends DisplayTarget {
@@ -26,26 +25,21 @@ public class TvDisplayTarget extends DisplayTarget {
             be = context.getTargetBlockEntity();
         }
         if (be instanceof TVBlockEntity tv) {
-            DisplayTextContent old = tv.getDirectContent() instanceof DisplayTextContent c ? c : DisplayTextContent.EMPTY;
-            List<Component> lines = new ArrayList<>(old.lines());
-            for (int i = 0; i < lines.size(); i++) {
-                if (!this.isReserved(i + 1, tv, context)) {
-                    lines.set(i, Component.empty());
-                }
-            }
-            lines.set(line, text.get(0));
-            reserve(line + 1, tv, context);
-            tv.setDirectContent(context.blockEntity().getBlockPos(), new DisplayTextContent(lines));
+            tv.setDirectContent(context.blockEntity().getBlockPos(), new DisplayTextContent(List.copyOf(text), line));
         }
     }
 
     @Override
     public DisplayTargetStats provideStats(DisplayLinkContext context) {
-        return new DisplayTargetStats(DisplayTextContent.LINES, 32, this); //TODO: probably wrong check with big tv
+        int rows = 8;
+        if (context.level().isClientSide()) {
+            rows = 3;
+        }
+        return new DisplayTargetStats(rows, 32, this); //TODO: probably wrong check with big tv
     }
 
     @Override
     public Component getLineOptionText(int line) {
-        return Component.translatable("vista_aero.display_target.line_" + line);
+        return Component.translatable("vista_aero.display_target.align_" + line);
     }
 }
