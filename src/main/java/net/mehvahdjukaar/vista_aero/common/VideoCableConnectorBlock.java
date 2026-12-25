@@ -79,7 +79,7 @@ public class VideoCableConnectorBlock extends DirectionalBlock implements ICable
         Block block = level.getBlockState(pos).getBlock();
         if (block instanceof ICableNode || block instanceof ICableDeviceProvider) return true;
         BlockEntity be = level.getBlockEntity(pos);
-        return be instanceof ICableSource || be instanceof ICableReceiver;
+        return be instanceof ICableSource || be instanceof ICableConsumer;
     }
 
     @Override

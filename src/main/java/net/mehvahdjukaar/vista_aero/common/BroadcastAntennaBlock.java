@@ -77,6 +77,16 @@ public class BroadcastAntennaBlock extends DirectionalBlock implements EntityBlo
     }
 
     @Override
+    public float getConnectionStrength(Level level, BlockPos pos, BlockState state, BlockPos to) {
+        if (level.getBlockEntity(pos) instanceof BroadcastAntennaBlockEntity a &&
+                level.getBlockEntity(to) instanceof BroadcastAntennaBlockEntity b) {
+            return a.getStrengthTo(b);
+        }
+
+        return 1;
+    }
+
+    @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new BroadcastAntennaBlockEntity(pos, state);
     }

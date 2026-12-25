@@ -6,6 +6,7 @@ import com.simibubi.create.foundation.utility.CreateLang;
 import dev.ryanhcode.sable.Sable;
 import net.createmod.catnip.data.Couple;
 import net.createmod.catnip.lang.LangBuilder;
+import net.mehvahdjukaar.moonlight.api.integration.SableCompat;
 import net.mehvahdjukaar.vista.common.cable.CableNetwork;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.minecraft.ChatFormatting;
@@ -17,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -30,14 +32,17 @@ import java.util.*;
 public class BroadcastAntennaBlockEntity extends BlockEntity implements IHaveGoggleInformation {
 
     private static final float PARTICLE_SPEED = 0.08f;
-    private static final int BASE_RANGE = 64;
-    private static final int RANGE_PER_ROD = 32;
+    private static final int BASE_RANGE = 128;
+    private static final int RANGE_PER_ROD = 64;
+    private static final int FADE_RANGE = RANGE_PER_ROD / 2;
+    private static final int STRENGTH_STEPS = 16;
     private static final int MAX_RODS = 8;
     //TODO:make configurable
 
     private static final Map<Level, Set<BroadcastAntennaBlockEntity>> LOADED = new WeakHashMap<>();
 
     private int range = BASE_RANGE;
+    private Map<BlockPos, Float> lastLinkStrength = Map.of();
 
     //same as create
     private Frequency frequencyFirst = Frequency.EMPTY;
@@ -61,14 +66,27 @@ public class BroadcastAntennaBlockEntity extends BlockEntity implements IHaveGog
         List<BlockPos> found = new ArrayList<>();
         for (BroadcastAntennaBlockEntity other : LOADED.getOrDefault(level, Set.of())) {
             if (!other.getNetworkKey().equals(getNetworkKey())) continue;
-            double distSq = Sable.HELPER.distanceSquaredWithSubLevels(level, Vec3.atCenterOf(worldPosition), Vec3.atCenterOf(other.worldPosition));
-            //    if (other.equals(pos)) continue;
+
+            double distSq = distanceSqTo(other);
             double maxDist = Math.max(range, other.range);
             if (distSq <= maxDist * maxDist) {
                 found.add(other.worldPosition);
             }
         }
         return found;
+    }
+
+    private double distanceSqTo(BroadcastAntennaBlockEntity other) {
+        return Sable.HELPER.distanceSquaredWithSubLevels(level, Vec3.atCenterOf(worldPosition), Vec3.atCenterOf(other.worldPosition));
+    }
+
+    public float getStrengthTo(BroadcastAntennaBlockEntity other) {
+        //int maxDist = Math.max(range, other.range);
+        //double noiseStart = maxDist * 0.75f;
+        double maxDist = Math.max(range, other.range);
+        double strength = (maxDist - Math.sqrt(distanceSqTo(other))) / FADE_RANGE;
+        //in steps or moving antennas would update the network constantly
+        return Mth.clamp(Mth.floor(strength * STRENGTH_STEPS) / (float) STRENGTH_STEPS, 0, 1);
     }
 
     public Couple<Frequency> getNetworkKey() {
@@ -170,6 +188,22 @@ public class BroadcastAntennaBlockEntity extends BlockEntity implements IHaveGog
         markLinkedChanged();
     }
 
+    private void updateMovingLinks() {
+        Map<BlockPos, Float> linkStrength = new HashMap<>();
+        for (BlockPos p : getLinkedAntennas()) {
+            if (level.getBlockEntity(p) instanceof BroadcastAntennaBlockEntity other) {
+                linkStrength.put(p, getStrengthTo(other));
+            }
+        }
+        if (!linkStrength.equals(lastLinkStrength)) {
+            for (BlockPos p : lastLinkStrength.keySet()) {
+                CableNetwork.markChanged(level, p);
+            }
+            lastLinkStrength = linkStrength;
+            markLinkedChanged();
+        }
+    }
+
     @Override
     public void setLevel(Level level) {
         super.setLevel(level);
@@ -211,6 +245,9 @@ public class BroadcastAntennaBlockEntity extends BlockEntity implements IHaveGog
             if (level.getGameTime() % 12 == 0) tile.spawnWaves();
         } else if (level.getGameTime() % 10 == 0) {
             tile.updateRange();
+            if (SableCompat.isOnSubLevel(level, pos)) {
+                tile.updateMovingLinks();
+            }
         }
     }
 }
