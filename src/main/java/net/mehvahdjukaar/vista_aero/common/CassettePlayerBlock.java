@@ -1,6 +1,7 @@
 package net.mehvahdjukaar.vista_aero.common;
 
 import net.mehvahdjukaar.moonlight.api.block.WaterBlock;
+import net.mehvahdjukaar.vista.common.cable.ICableSupport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Containers;
@@ -25,7 +26,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-public class CassettePlayerBlock extends WaterBlock implements EntityBlock {
+public class CassettePlayerBlock extends WaterBlock implements EntityBlock, ICableSupport {
 
     public static final EnumProperty<AttachFace> ATTACHMENT = BlockStateProperties.ATTACH_FACE;
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -114,6 +115,13 @@ public class CassettePlayerBlock extends WaterBlock implements EntityBlock {
             return t.interactWithPlayerItem(player, hand, stack);
         }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    @Override
+    public boolean canSupportCable(BlockState state, Direction side) {
+        Direction front = state.getValue(FACING);
+        if (state.getValue(ATTACHMENT) == AttachFace.WALL) return side != front;
+        return side.getAxis() != front.getAxis();
     }
 
     @Override

@@ -15,6 +15,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 
+import java.util.List;
+
 public record DisplayTextVideoSource(DisplayTextContent content) implements IVideoSource {
 
     @Override
@@ -24,25 +26,39 @@ public record DisplayTextVideoSource(DisplayTextContent content) implements IVid
         TextTexture texture = DynamicTextureRenderer.requestTexture(id, () -> new TextTexture(id, size.x() * 8, size.y() * 8));
         if (texture == null) return ctx.getNoise();
         if (ctx.shouldUpdate()) {
-            texture.text = content.text();
-            texture.typedChars = ctx.tv().getPlaybackTicks();
+            texture.setLines(content.lines());
             texture.setUpdateNextTick(true);
         }
         return ctx.getTexture(id);
     }
 
     private static class TextTexture extends RenderableDynamicTexture {
-        private Component text = Component.empty();
-        private int typedChars = 0;
+        private final long[] changedTime = new long[DisplayTextContent.LINES];
+        private List<Component> lines = DisplayTextContent.EMPTY.lines();
 
         public TextTexture(ResourceLocation id, int width, int height) {
             super(id, width, height, (TextTexture t) -> t.draw());
         }
 
+        private void setLines(List<Component> newLines) {
+            for (int i = 0; i < newLines.size(); i++) {
+                if (!newLines.get(i).equals(this.lines.get(i))) {
+                    this.changedTime[i] = Minecraft.getInstance().level.getGameTime();
+                }
+            }
+            this.lines = newLines;
+        }
+
         private void draw() {
             Font font = Minecraft.getInstance().font;
-            int w = font.width(text);
-            float scale = Math.min(getWidth() / (w + 4f), getHeight() / 12f);
+            int w = 0;
+
+            for (Component c : lines) {
+                w = Math.max(w, font.width(c));
+            }
+            float scale = Math.min(getWidth() / (w + 4f), getHeight() / 36f);
+            int h = (int) (getHeight() / scale);
+            int[] y = {-4, 2 - h / 2, h / 2 - 10};
 
             DynamicTextureRenderer.drawAsInGUI(this, g -> {
                 RenderSystem.disableCull();
@@ -50,15 +66,18 @@ public record DisplayTextVideoSource(DisplayTextContent content) implements IVid
 
                 g.pose().translate(8, 8, 0);
                 g.pose().scale(16 * scale / getWidth(), -16 * scale / getHeight(), 1);
-                g.drawString(font, typed(text), -w / 2, -4, -1, false);
+                for (int i = 0; i < lines.size(); i++) {
+                    Component c = lines.get(i);
+                    g.drawString(font, typed(c, changedTime[i]), -font.width(c) / 2, y[i], -1, false);
+                }
                 g.flush();
                 RenderSystem.enableCull();
             });
         }
 
-        private FormattedCharSequence typed(Component line) {
+        private FormattedCharSequence typed(Component line, long startTime) {
             return sink -> {
-                int[] left = {typedChars};
+                long[] left = {Minecraft.getInstance().level.getGameTime() - startTime};
                 return line.getVisualOrderText().accept((i, style, c) -> (left[0]-- > 0) && sink.accept(i, style, c));
             };
         }

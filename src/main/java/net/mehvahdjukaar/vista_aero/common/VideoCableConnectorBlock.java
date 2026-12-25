@@ -5,7 +5,8 @@ import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import net.mehvahdjukaar.moonlight.api.block.IRotatable;
 import net.mehvahdjukaar.moonlight.api.util.Utils;
 import net.mehvahdjukaar.moonlight.api.util.math.MthUtils;
-import net.mehvahdjukaar.vista.common.cable.*;
+import net.mehvahdjukaar.vista.common.cable.CableNetwork;
+import net.mehvahdjukaar.vista.common.cable.ICableSupport;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,7 +33,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Optional;
 
-public class VideoCableConnectorBlock extends DirectionalBlock implements ICablePlugBlock, IRotatable, IWrenchable {
+public class VideoCableConnectorBlock extends DirectionalBlock implements ICablePlugBlock, ICableSupport, IRotatable, IWrenchable {
 
     public static final MapCodec<VideoCableConnectorBlock> CODEC = simpleCodec(VideoCableConnectorBlock::new);
     public static final BooleanProperty TWISTED = BooleanProperty.create("twisted");
@@ -72,14 +73,16 @@ public class VideoCableConnectorBlock extends DirectionalBlock implements ICable
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         Direction n = state.getValue(FACING);
         BlockPos behind = pos.relative(n.getOpposite());
-        return isOnCableNetwork(level, behind) || canSupportCenter(level, behind, n);
+        BlockState support = level.getBlockState(behind);
+        if (support.getBlock() instanceof ICableSupport s) {
+            return s.canSupportCable(support, n);
+        }
+        return canSupportCenter(level, behind, n);
     }
 
-    private static boolean isOnCableNetwork(LevelReader level, BlockPos pos) {
-        Block block = level.getBlockState(pos).getBlock();
-        if (block instanceof ICableNode || block instanceof ICableDeviceProvider) return true;
-        BlockEntity be = level.getBlockEntity(pos);
-        return be instanceof ICableSource || be instanceof ICableConsumer;
+    @Override
+    public boolean canSupportCable(BlockState state, Direction side) {
+        return false;
     }
 
     @Override
