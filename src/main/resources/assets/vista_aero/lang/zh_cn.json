@@ -6,7 +6,7 @@
   "item.vista_aero.optic_mechanism": "光学构件",
   "item.vista_aero.incomplete_optic_mechanism": "光学构件（半成品）",
   "block.vista_aero.broadcast_antenna": "广播天线",
-  "vista_aero.gui.goggles.antenna_stats": "天线数据：",
+  "vista_aero.gui.goggles.antenna_stats": "天线状态：",
   "vista_aero.gui.goggles.antenna_range": "广播范围：",
   "vista_aero.gui.goggles.blocks": "%s格",
   "message.vista_aero.video_cable.full": "两侧接头均已接线",
