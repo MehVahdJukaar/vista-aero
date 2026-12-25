@@ -2,10 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "pattern": [
     " T ",
-    "PPP",
+    "PEP",
     " C "
   ],
   "key": {
+    "E": {
+      "item": "minecraft:echo_shard"
+    },
     "T": {
       "item": "create:transmitter"
     },
