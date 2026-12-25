@@ -60,7 +60,8 @@ public record DisplayTextVideoSource(DisplayTextContent content) implements IVid
             for (Component c : lines) {
                 w = Math.max(w, font.width(c));
             }
-            float scale = Math.min(getWidth() / (w + 4F), getHeight() / (Math.max(3, lines.size()) * 10 + 6f));
+            float maxScale = Math.min(getWidth() / (w + 4F), getHeight() / (Math.max(3, lines.size()) * 10 + 6f));
+            float scale = maxScale > 1 ? (int) maxScale : maxScale;
             int h = (int) (getHeight() / scale);
             int y = switch (content.align()) {
                 case 1 -> 2 - h / 2;
@@ -70,7 +71,7 @@ public record DisplayTextVideoSource(DisplayTextContent content) implements IVid
 
             DynamicTextureRenderer.drawAsInGUI(this, g -> {
                 RenderSystem.disableCull();
-                g.fill(0, 0, 16, 16, 0xff000000);
+                g.fill(0, 0, 16, 16, 0xff140e08);
 
                 g.pose().translate(8, 8, 0);
                 g.pose().scale(16 * scale / getWidth(), -16 * scale / getHeight(), 1);

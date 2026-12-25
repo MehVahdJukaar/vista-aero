@@ -79,7 +79,7 @@ public class FlapTextLine {
         component.getVisualOrderText().accept((charIndex, style, glyph) -> {
             int i = index[0]++;
             int glyphWidth = font.width(FormattedCharSequence.codepoint(glyph, style));
-            int color = 0xffffffff;
+            int color = 0xffffb545;
             if (this.spinning[i]) {
                 float cycle = time / speed + i * 16.83f + lineIndex * 0.75f;
                 float partial = cycle % 1;
@@ -90,11 +90,11 @@ public class FlapTextLine {
                 } else {
                     glyph = cyclingGlyph;
                 }
-                color = 0xffbfbfbf;
+                color = 0xffbf8834;
             }
 
             FormattedCharSequence c = FormattedCharSequence.codepoint(glyph, style);
-            graphics.drawString(font, c, x[0] + (glyphWidth - font.width(c)) / 2, y, color, false);
+            graphics.drawString(font, c, x[0] + (glyphWidth - font.width(c)) / 2, y, color, true);
             x[0] += glyphWidth;
             return true;
         });
