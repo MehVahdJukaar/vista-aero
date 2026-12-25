@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "vista_aero:broadcast_antenna"
+    "vista_aero:broadcast_antenna",
+    "vista_aero:video_cable_connector"
   ]
 }

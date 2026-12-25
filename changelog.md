@@ -1,1 +1,2 @@
 - improved cassette player and better textures
+- display links can write on tvs and projectors

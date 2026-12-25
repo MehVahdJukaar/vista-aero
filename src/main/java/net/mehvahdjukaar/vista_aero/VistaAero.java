@@ -1,5 +1,8 @@
 package net.mehvahdjukaar.vista_aero;
 
+import com.mojang.serialization.MapCodec;
+import com.simibubi.create.api.behaviour.display.DisplayTarget;
+import com.simibubi.create.api.registry.CreateRegistries;
 import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
 import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
@@ -7,6 +10,7 @@ import net.mehvahdjukaar.moonlight.api.platform.network.NetworkHelper;
 import net.mehvahdjukaar.vista.VistaMod;
 import net.mehvahdjukaar.vista.VistaModClient;
 import net.mehvahdjukaar.vista.api.ITvCassette;
+import net.mehvahdjukaar.vista.api.VideoContent;
 import net.mehvahdjukaar.vista.api.VistaClientApi;
 import net.mehvahdjukaar.vista_aero.client.*;
 import net.mehvahdjukaar.vista_aero.common.*;
@@ -91,6 +95,18 @@ public class VistaAero {
             RegHelper.registerBlockEntityType(res("video_switch"),
                     VideoSwitchBlockEntity::new, VIDEO_SWITCH);
 
+    public static final Supplier<MapCodec<? extends VideoContent>> DISPLAY_TEXT_CONTENT =
+            RegHelper.register(res("display_text"),
+                    () -> DisplayTextContent.CODEC, VideoContent.REGISTRY_KEY);
+
+    public static final Supplier<DisplayTarget> TV_DISPLAY_TARGET =
+            RegHelper.register(res("tv_display_target"), () -> {
+                var dt = new TvDisplayTarget();
+                DisplayTarget.BY_BLOCK.register(VistaMod.TV.get(), dt);
+                DisplayTarget.BY_BLOCK.register(VistaMod.PROJECTOR.get(), dt);
+                return dt;
+            }, CreateRegistries.DISPLAY_TARGET);
+
     private static final ResourceKey<CreativeModeTab> VISTA_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB,
             ResourceLocation.fromNamespaceAndPath("vista", "vista"));
 
@@ -105,6 +121,7 @@ public class VistaAero {
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> ClientCableItemHandler.tick());
             VistaClientApi.registerLens(new ThermalLens());
             VistaClientApi.registerLens(new NightVisionLens());
+            VistaClientApi.registerVideoSource(DisplayTextContent.class, DisplayTextVideoSource::new);
 
 
             ClientHelper.addBlockEntityRenderersRegistration(e ->
