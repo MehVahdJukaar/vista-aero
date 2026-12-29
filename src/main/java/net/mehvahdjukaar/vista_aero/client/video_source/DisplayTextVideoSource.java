@@ -21,7 +21,7 @@ public record DisplayTextVideoSource(DisplayTextContent content) implements IVid
     @Override
     public VertexConsumer getScreenVertexConsumer(TvScreenContext ctx) {
         Vec2i size = ctx.tv().getScreenPixelSize();
-        ResourceLocation id = VistaAero.res("display_text_" + ctx.tv().asBlockEntity().getBlockPos().asLong() + "_" + size.x() + "x" + size.y());
+        ResourceLocation id = VistaAero.res("display_text_" + ctx.tv().getScreenId() + "_" + size.x() + "x" + size.y());
         TextTexture texture = DynamicTextureRenderer.requestTexture(id, () -> new TextTexture(id, size.x() * 8, size.y() * 8));
         if (texture == null) return ctx.getNoise();
         if (ctx.shouldUpdate()) {
