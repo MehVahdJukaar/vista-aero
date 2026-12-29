@@ -11,6 +11,7 @@ import net.createmod.ponder.api.scene.Selection;
 import net.mehvahdjukaar.moonlight.api.util.Utils;
 import net.mehvahdjukaar.vista.api.VideoContent;
 import net.mehvahdjukaar.vista.common.cable.CableChannel;
+import net.mehvahdjukaar.vista.common.cable.CableSignal;
 import net.mehvahdjukaar.vista.common.cassette.CassetteTape;
 import net.mehvahdjukaar.vista.common.tv.PowerState;
 import net.mehvahdjukaar.vista.common.tv.TVBlock;
@@ -185,7 +186,7 @@ public class TelevisionScenes {
     private static void setFeed(SceneBuilder scene, BlockPos pos, String image) {
         CassetteTape t = new CassetteTape(VistaAero.res("ponder/" + image), -1, Optional.empty(), Optional.empty(), 0);
         CableChannel c = new CableChannel(Util.NIL_UUID, new VideoContent.Cassette(Holder.direct(t)));
-        updateTv(scene, pos, tv -> tv.setCableChannels(List.of(c)));
+        updateTv(scene, pos, tv -> tv.setCableChannels(List.of(new CableSignal(c, 1))));
     }
 
     private static void aimCamera(SceneBuilder scene, BlockPos camera, float yaw, float pitch) {
