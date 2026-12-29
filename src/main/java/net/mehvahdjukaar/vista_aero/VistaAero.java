@@ -1,5 +1,6 @@
 package net.mehvahdjukaar.vista_aero;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.api.behaviour.display.DisplayTarget;
 import com.simibubi.create.api.registry.CreateRegistries;
@@ -19,8 +20,10 @@ import net.mehvahdjukaar.vista_aero.common.tv.DisplayTextContent;
 import net.mehvahdjukaar.vista_aero.common.tv.TvDisplayTarget;
 import net.mehvahdjukaar.vista_aero.configs.VistaAeroConfigs;
 import net.mehvahdjukaar.vista_aero.network.ModNetwork;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -84,6 +87,13 @@ public class VistaAero {
 
     public static final Supplier<Item> TABLET = RegHelper.registerItem(res("tablet"),
             () -> new TabletItem(new Item.Properties().stacksTo(1)));
+
+    public static final Supplier<DataComponentType<Integer>> FREQUENCY = RegHelper.registerDataComponent(
+            res("frequency"), () ->
+                    DataComponentType.<Integer>builder()
+                            .persistent(Codec.INT)
+                            .networkSynchronized(ByteBufCodecs.VAR_INT)
+                            .build());
 
     public static final RegSupplier<Block> CASSETTE_PLAYER = RegHelper.registerBlockWithItem(res("cassette_player"),
             () -> new CassettePlayerBlock(Block.Properties.of()

@@ -1,5 +1,6 @@
 package net.mehvahdjukaar.vista_aero;
 
+import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
 import net.createmod.ponder.foundation.PonderIndex;
 import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
 import net.mehvahdjukaar.vista.VistaMod;
@@ -8,6 +9,7 @@ import net.mehvahdjukaar.vista.api.ITvCassette;
 import net.mehvahdjukaar.vista.api.VistaClientApi;
 import net.mehvahdjukaar.vista_aero.client.AntennaWaveParticle;
 import net.mehvahdjukaar.vista_aero.client.ClientCableItemHandler;
+import net.mehvahdjukaar.vista_aero.client.TabletClientHandler;
 import net.mehvahdjukaar.vista_aero.client.lens.GogglesLens;
 import net.mehvahdjukaar.vista_aero.client.lens.NightVisionLens;
 import net.mehvahdjukaar.vista_aero.client.lens.RangefinderLens;
@@ -15,6 +17,7 @@ import net.mehvahdjukaar.vista_aero.client.lens.ThermalLens;
 import net.mehvahdjukaar.vista_aero.client.ponder.VistaAeroPonderPlugin;
 import net.mehvahdjukaar.vista_aero.client.projector.ProjectorScrollValueRenderer;
 import net.mehvahdjukaar.vista_aero.client.projector.ProjectorValueSettingsClient;
+import net.mehvahdjukaar.vista_aero.client.renderer.TabletItemRenderer;
 import net.mehvahdjukaar.vista_aero.client.renderer.VideoCableRenderer;
 import net.mehvahdjukaar.vista_aero.client.renderer.VideoCameraItemRenderer;
 import net.mehvahdjukaar.vista_aero.client.renderer.VideoCameraModel;
@@ -22,10 +25,16 @@ import net.mehvahdjukaar.vista_aero.client.video_source.DisplayTextVideoSource;
 import net.mehvahdjukaar.vista_aero.common.cassette.CassettePlayerBlockEntity;
 import net.mehvahdjukaar.vista_aero.common.tv.DisplayTextContent;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
+@EventBusSubscriber(Dist.CLIENT)
 public class VistaAeroClient {
 
     public static void init() {
@@ -55,6 +64,7 @@ public class VistaAeroClient {
 
     private static void onClientTick(ClientTickEvent.Post event) {
         ClientCableItemHandler.tick();
+        TabletClientHandler.tick();
         ProjectorScrollValueRenderer.tick();
         ProjectorValueSettingsClient.tick();
     }
@@ -74,6 +84,12 @@ public class VistaAeroClient {
 
     private static void registerItemRenderers(ClientHelper.ItemRendererEvent event) {
         event.register(VistaMod.VIEWFINDER.get(), new VideoCameraItemRenderer());
+    }
+
+    @SubscribeEvent
+    public static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
+        Item tablet = VistaAero.TABLET.get();
+        event.registerItem(SimpleCustomRenderer.create(tablet, new TabletItemRenderer()), tablet);
     }
 
     private static void registerBlockColors(ClientHelper.BlockColorEvent event) {

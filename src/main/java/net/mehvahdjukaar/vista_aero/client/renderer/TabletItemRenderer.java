@@ -1,0 +1,79 @@
+package net.mehvahdjukaar.vista_aero.client.renderer;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.simibubi.create.content.redstone.nixieTube.NixieTubeRenderer;
+import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
+import com.simibubi.create.foundation.item.render.CustomRenderedItemModelRenderer;
+import com.simibubi.create.foundation.item.render.PartialItemModelRenderer;
+import dev.engine_room.flywheel.lib.transform.TransformStack;
+import net.createmod.catnip.animation.AnimationTickHolder;
+import net.mehvahdjukaar.vista_aero.VistaAero;
+import net.mehvahdjukaar.vista_aero.client.TabletClientHandler;
+import net.mehvahdjukaar.vista_aero.common.tablet.TabletItem;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.block.model.ItemTransform;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+
+//stuff from LinkedControllerItemRenderer
+public class TabletItemRenderer extends CustomRenderedItemModelRenderer {
+    private static final RandomSource RANDOM = RandomSource.create();
+
+    @Override
+    protected void render(ItemStack stack, CustomRenderedItemModel model, PartialItemModelRenderer renderer,
+                          ItemDisplayContext transformType, PoseStack ms, MultiBufferSource buffer, int light,
+                          int overlay) {
+        float pt = AnimationTickHolder.getPartialTicks();
+
+        ms.pushPose();
+
+        Minecraft mc = Minecraft.getInstance();
+        boolean rightHanded = mc.options.mainHand().get() == HumanoidArm.RIGHT;
+        ItemDisplayContext mainHand =
+                rightHanded ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
+        ItemDisplayContext offHand =
+                rightHanded ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND : ItemDisplayContext.FIRST_PERSON_RIGHT_HAND;
+
+        boolean noControllerInMain = !mc.player.getMainHandItem().is(VistaAero.TABLET.get());
+
+        if (transformType == mainHand || (transformType == offHand && noControllerInMain)) {
+            float equip = TabletClientHandler.getEquipProgress(pt);
+            int handModifier = transformType == ItemDisplayContext.FIRST_PERSON_LEFT_HAND ? -1 : 1;
+            moveToScreenCenter(ms, model.getTransforms().getTransform(transformType), equip, handModifier);
+        }
+
+        drawFrequency(stack, ms, buffer);
+        renderer.render(model.getOriginalModel(), light);
+        ms.popPose();
+    }
+
+    // undoes the hand transform as it goes up
+    private static void moveToScreenCenter(PoseStack ms, ItemTransform hand, float equip, int handModifier) {
+        var msr = TransformStack.of(ms);
+        msr.rotateZDegrees(-hand.rotation.z * handModifier * equip);
+        msr.rotateYDegrees(-hand.rotation.y * handModifier * equip);
+        float s = equip / hand.scale.x;
+        //vanilla hand is at 0.56 -0.52 -0.72
+        msr.translate(-(0.56f + hand.translation.x) * handModifier * s, (0.47f - hand.translation.y) * s, (0.37f - hand.translation.z) * s);
+        msr.rotateYDegrees(-90 * equip);
+        msr.rotateZDegrees(-90 * equip);
+    }
+
+    private static void drawFrequency(ItemStack stack, PoseStack ms, MultiBufferSource buffer) {
+        String text = String.valueOf(TabletItem.getFrequency(stack));
+        float scale = Math.min(0.3f, 3.4f / Minecraft.getInstance().font.width(text)) / 16f;
+
+        ms.pushPose();
+        ms.translate(1.5f / 16f, -5.5f / 16f, -3.5f / 16f);
+        TransformStack.of(ms)
+                .rotateZDegrees(90)
+                .rotateYDegrees(90);
+        ms.scale(scale, -scale, scale);
+        NixieTubeRenderer.drawTube(ms, buffer, text, 3.5f, DyeColor.ORANGE, RANDOM);
+        ms.popPose();
+    }
+}
