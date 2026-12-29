@@ -14,6 +14,7 @@ import net.mehvahdjukaar.vista_aero.common.cable.*;
 import net.mehvahdjukaar.vista_aero.common.cassette.CassettePlayerBlock;
 import net.mehvahdjukaar.vista_aero.common.cassette.CassettePlayerBlockEntity;
 import net.mehvahdjukaar.vista_aero.common.projector.ProjectorValueSettingsInputHandler;
+import net.mehvahdjukaar.vista_aero.common.tablet.TabletItem;
 import net.mehvahdjukaar.vista_aero.common.tv.DisplayTextContent;
 import net.mehvahdjukaar.vista_aero.common.tv.TvDisplayTarget;
 import net.mehvahdjukaar.vista_aero.configs.VistaAeroConfigs;
@@ -81,6 +82,9 @@ public class VistaAero {
     public static final Supplier<Item> RESONATOR = RegHelper.registerItem(res("resonator"),
             () -> new Item(new Item.Properties()));
 
+    public static final Supplier<Item> TABLET = RegHelper.registerItem(res("tablet"),
+            () -> new TabletItem(new Item.Properties().stacksTo(1)));
+
     public static final RegSupplier<Block> CASSETTE_PLAYER = RegHelper.registerBlockWithItem(res("cassette_player"),
             () -> new CassettePlayerBlock(Block.Properties.of()
                     .sound(SoundType.WOOD)
@@ -134,6 +138,6 @@ public class VistaAero {
         event.addAfter(VISTA_TAB, i -> i.is(VistaMod.TV.get().asItem()), CASSETTE_PLAYER.get());
         event.addBefore(VISTA_TAB, i -> i.is(VistaMod.CRYSTALLINE.get()) || i.is(VistaMod.SOJOURN_MUSIC_DISC.get()),
                 BROADCAST_ANTENNA.get(), VIDEO_CABLE_CONNECTOR.get(), VIDEO_CABLE.get(),
-                VIDEO_SWITCH.get(), OPTIC_MECHANISM.get(), RESONATOR.get());
+                VIDEO_SWITCH.get(), TABLET.get(), OPTIC_MECHANISM.get(), RESONATOR.get());
     }
 }
