@@ -11,5 +11,6 @@ public class ModNetwork {
     private static void registerMessages(NetworkHelper.RegisterMessagesEvent event) {
         event.registerServerBound(ServerBoundLinkCablePacket.CODEC);
         event.registerServerBound(ServerBoundProjectorValueSettingsPacket.CODEC);
+        event.registerServerBound(ServerBoundTurnTabletDialPacket.CODEC);
     }
 }

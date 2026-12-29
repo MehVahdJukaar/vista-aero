@@ -38,7 +38,8 @@ import net.neoforged.neoforge.common.NeoForge;
 public class VistaAeroClient {
 
     public static void init() {
-        NeoForge.EVENT_BUS.addListener(VistaAeroClient::onClientTick);
+        NeoForge.EVENT_BUS.addListener(VistaAeroClient::onClientTickPost);
+        NeoForge.EVENT_BUS.addListener(VistaAeroClient::onClientTickPre);
 
         VistaClientApi.registerLens(new ThermalLens());
         VistaClientApi.registerLens(new NightVisionLens());
@@ -62,11 +63,14 @@ public class VistaAeroClient {
         ClientHelper.registerRenderType(VistaAero.VIDEO_SWITCH.get(), RenderType.cutout());
     }
 
-    private static void onClientTick(ClientTickEvent.Post event) {
+    private static void onClientTickPost(ClientTickEvent.Post event) {
         ClientCableItemHandler.tick();
-        TabletClientHandler.tick();
         ProjectorScrollValueRenderer.tick();
         ProjectorValueSettingsClient.tick();
+    }
+
+    private static void onClientTickPre(ClientTickEvent.Pre event) {
+        TabletClientHandler.tick();
     }
 
     private static void registerBlockEntityRenderers(ClientHelper.BlockEntityRendererEvent event) {

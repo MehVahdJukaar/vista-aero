@@ -5,6 +5,7 @@ import com.simibubi.create.content.redstone.nixieTube.NixieTubeRenderer;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModelRenderer;
 import com.simibubi.create.foundation.item.render.PartialItemModelRenderer;
+import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.animation.AnimationTickHolder;
 import net.mehvahdjukaar.vista_aero.VistaAero;
@@ -21,6 +22,8 @@ import net.minecraft.world.item.ItemStack;
 
 //stuff from LinkedControllerItemRenderer
 public class TabletItemRenderer extends CustomRenderedItemModelRenderer {
+    protected static final PartialModel KNOB = PartialModel.of(VistaAero.res("item/tablet/knob"));
+    protected static final PartialModel GLASS = PartialModel.of(VistaAero.res("item/tablet/glass"));
     private static final RandomSource RANDOM = RandomSource.create();
 
     @Override
@@ -38,16 +41,25 @@ public class TabletItemRenderer extends CustomRenderedItemModelRenderer {
         ItemDisplayContext offHand =
                 rightHanded ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND : ItemDisplayContext.FIRST_PERSON_RIGHT_HAND;
 
+        float dial = TabletClientHandler.getDialTarget(stack);
         boolean noControllerInMain = !mc.player.getMainHandItem().is(VistaAero.TABLET.get());
 
         if (transformType == mainHand || (transformType == offHand && noControllerInMain)) {
             float equip = TabletClientHandler.getEquipProgress(pt);
+            dial = TabletClientHandler.getDialAngle(pt);
             int handModifier = transformType == ItemDisplayContext.FIRST_PERSON_LEFT_HAND ? -1 : 1;
             moveToScreenCenter(ms, model.getTransforms().getTransform(transformType), equip, handModifier);
         }
 
         drawFrequency(stack, ms, buffer);
-        renderer.render(model.getOriginalModel(), light);
+        renderer.renderSolid(model.getOriginalModel(), light);
+        renderer.render(GLASS.get(), light);
+
+        TransformStack.of(ms)
+                .translate(-2 / 16f, 0, -3.5f / 16f)
+                .rotateYDegrees(dial)
+                .translate(2 / 16f, 0, 3.5f / 16f);
+        renderer.renderSolid(KNOB.get(), light);
         ms.popPose();
     }
 

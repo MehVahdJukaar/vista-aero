@@ -95,6 +95,13 @@ public class VistaAero {
                             .networkSynchronized(ByteBufCodecs.VAR_INT)
                             .build());
 
+    public static final Supplier<DataComponentType<Integer>> CHANNEL = RegHelper.registerDataComponent(
+            res("channel"), () ->
+                    DataComponentType.<Integer>builder()
+                            .persistent(Codec.INT)
+                            .networkSynchronized(ByteBufCodecs.VAR_INT)
+                            .build());
+
     public static final RegSupplier<Block> CASSETTE_PLAYER = RegHelper.registerBlockWithItem(res("cassette_player"),
             () -> new CassettePlayerBlock(Block.Properties.of()
                     .sound(SoundType.WOOD)
