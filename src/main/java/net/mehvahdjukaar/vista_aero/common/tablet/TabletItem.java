@@ -1,5 +1,6 @@
 package net.mehvahdjukaar.vista_aero.common.tablet;
 
+import net.mehvahdjukaar.moonlight.api.util.Utils;
 import net.mehvahdjukaar.vista.VistaMod;
 import net.mehvahdjukaar.vista.api.VideoContent;
 import net.mehvahdjukaar.vista.api.VistaApi;
@@ -26,9 +27,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 public class TabletItem extends Item {
 
@@ -203,6 +202,25 @@ public class TabletItem extends Item {
             restartIfChanged(player.level(), stack, old);
             player.displayClientMessage(Component.translatable("message.vista.television.channel",
                     next + 1, signals.size()), true);
+
+            if (signals.size() > 1) {
+                isDoomscrolling(player);
+            }
+        }
+    }
+
+    private static final Map<ServerPlayer, ScrollStreak> SCROLL_STREAKS = new WeakHashMap<>();
+
+    private static void isDoomscrolling(ServerPlayer player) {
+        long now = player.level().getGameTime();
+        ScrollStreak last = SCROLL_STREAKS.get(player);
+        int count = 1;
+        if (last != null && now - last.time < 15) {
+            count += last.count;
+        }
+        SCROLL_STREAKS.put(player, new ScrollStreak(now, count));
+        if (count >= 4) {
+            Utils.awardAdvancement(player, VistaAero.res("husbandry/doomscrolling"));
         }
     }
 
@@ -210,5 +228,8 @@ public class TabletItem extends Item {
     @Override
     public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
         return slotChanged || !newStack.is(oldStack.getItem());
+    }
+
+    private record ScrollStreak(long time, int count) {
     }
 }

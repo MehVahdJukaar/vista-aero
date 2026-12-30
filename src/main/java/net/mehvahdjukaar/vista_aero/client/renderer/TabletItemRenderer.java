@@ -2,6 +2,7 @@ package net.mehvahdjukaar.vista_aero.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import com.simibubi.create.content.redstone.nixieTube.NixieTubeRenderer;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModelRenderer;
@@ -21,10 +22,12 @@ import net.mehvahdjukaar.vista_aero.client.TabletClientHandler;
 import net.mehvahdjukaar.vista_aero.client.TabletScreen;
 import net.mehvahdjukaar.vista_aero.common.tablet.TabletItem;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.ItemTransform;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.DyeColor;
@@ -61,6 +64,10 @@ public class TabletItemRenderer extends CustomRenderedItemModelRenderer {
             dial = TabletClientHandler.getDialAngle(pt);
             int handModifier = transformType == ItemDisplayContext.FIRST_PERSON_LEFT_HAND ? -1 : 1;
             moveToScreenCenter(ms, model.getTransforms().getTransform(transformType), equip, handModifier);
+            if (equip > 0.01f && !mc.player.isInvisible()) {
+                boolean bothHands = transformType == mainHand && mc.player.getOffhandItem().isEmpty();
+                drawHands(mc.player, ms, buffer, light, equip, handModifier == 1 ? HumanoidArm.RIGHT : HumanoidArm.LEFT, bothHands);
+            }
         }
 
         drawFrequency(stack, ms, buffer);
@@ -87,9 +94,44 @@ public class TabletItemRenderer extends CustomRenderedItemModelRenderer {
         msr.rotateYDegrees(-hand.rotation.y * handModifier * equip);
         float s = equip / hand.scale.x;
         //vanilla hand is at 0.56 -0.52 -0.72
-        msr.translate(-(0.56f + hand.translation.x) * handModifier * s, (0.47f - hand.translation.y) * s, (0.37f - hand.translation.z) * s);
+        msr.translate(-(0.56f + hand.translation.x) * handModifier * s, (0.43f - hand.translation.y) * s, (0.37f - hand.translation.z) * s);
         msr.rotateYDegrees(-90 * equip);
         msr.rotateZDegrees(-90 * equip);
+    }
+
+    private static void drawHands(LocalPlayer player, PoseStack ms, MultiBufferSource buffer, int light, float equip,
+                                  HumanoidArm arm, boolean bothHands) {
+        //similar pose to ItemInHandRenderer map stuff
+        ms.pushPose();
+        TransformStack.of(ms)
+                .rotateZDegrees(90)
+                .rotateYDegrees(90);
+        float a = (1 - equip) * (1 - equip);
+        ms.translate(0, 0.26f - a * 0.8f, -0.37f + a * 0.4f);
+        ms.scale(1.18f, 1.18f, 1.18f);
+        ms.mulPose(Axis.YP.rotationDegrees(90.0F));
+        renderMapHand(player, ms, buffer, light, arm);
+        if (bothHands) {
+            renderMapHand(player, ms, buffer, light, arm.getOpposite());
+        }
+        ms.popPose();
+    }
+
+    private static void renderMapHand(LocalPlayer player, PoseStack poseStack, MultiBufferSource buffer, int packedLight, HumanoidArm side) {
+        PlayerRenderer playerrenderer = (PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
+        poseStack.pushPose();
+        float f = side == HumanoidArm.RIGHT ? 1.0F : -1.0F;
+        poseStack.mulPose(Axis.YP.rotationDegrees(92.0F));
+        poseStack.mulPose(Axis.XP.rotationDegrees(45.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(f * -41.0F));
+        poseStack.translate(f * 0.3F, -1.1F, 0.45F);
+        if (side == HumanoidArm.RIGHT) {
+            playerrenderer.renderRightHand(poseStack, buffer, packedLight, player);
+        } else {
+            playerrenderer.renderLeftHand(poseStack, buffer, packedLight, player);
+        }
+
+        poseStack.popPose();
     }
 
     private static void drawScreen(ItemStack stack, PoseStack ms, MultiBufferSource buffer, float partialTick, int light) {

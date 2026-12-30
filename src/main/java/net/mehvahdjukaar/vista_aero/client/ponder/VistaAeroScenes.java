@@ -3,6 +3,7 @@ package net.mehvahdjukaar.vista_aero.client.ponder;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import net.createmod.catnip.math.Pointing;
+import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.element.ParrotPose;
 import net.createmod.ponder.api.level.PonderLevel;
 import net.createmod.ponder.api.scene.SceneBuilder;
@@ -20,16 +21,20 @@ import net.mehvahdjukaar.vista.common.view_finder.ViewFinderBlockEntity;
 import net.mehvahdjukaar.vista.configs.CommonConfigs;
 import net.mehvahdjukaar.vista.integration.CompatHandler;
 import net.mehvahdjukaar.vista_aero.VistaAero;
+import net.mehvahdjukaar.vista_aero.configs.VistaAeroConfigs;
 import net.mehvahdjukaar.vista_aero.integration.CompatObjects;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.Parrot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
@@ -41,47 +46,48 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-public class TelevisionScenes {
+public class VistaAeroScenes {
 
-    public static void intro(SceneBuilder builder, SceneBuildingUtil util) {
+    public static void televisionIntro(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = startScene(builder, "television_intro", "Watching videos on Televisions", 5);
         BlockPos tv = util.grid().at(2, 1, 2);
-        BlockPos player = util.grid().at(1, 1, 2);
+        BlockPos cassettePlayer = util.grid().at(1, 1, 2);
 
         //standard start pattern
         scene.idle(10);
-        scene.world().showSection(util.select().position(tv), Direction.DOWN);
+        showBlock(scene, util, tv, Direction.DOWN);
 
         scene.idle(10);
         showGenerator(scene, util, tv);
-        scene.world().showSection(util.select().position(tv.above()), Direction.DOWN);
-        scene.world().showSection(util.select().position(player), Direction.EAST);
+        showBlock(scene, util, tv.above(), Direction.DOWN);
+        showBlock(scene, util, cassettePlayer, Direction.EAST);
         scene.idle(10);
 
         showText(scene, 70, "Televisions show the output of any video source next to them",
-                util.vector().blockSurface(player, Direction.NORTH));
+                util.vector().blockSurface(cassettePlayer, Direction.NORTH));
         scene.idle(20);
         turnOnTv(scene, util, tv);
         scene.idle(70);
+
+        showBlock(scene, util, tv.east(), Direction.WEST);
+        scene.idle(15);
+        scene.overlay().showControls(util.vector().topOf(tv), Pointing.DOWN, 50).rightClick();
+        scene.idle(7);
+        //same id as in schematic
+        updateTv(scene, tv, t -> t.setTunedChannelId(UUIDUtil.uuidFromIntArray(new int[]{1, 2, 3, 5})));
+        showText(scene, 70, "Right-click a Television to switch between multiple sources",
+                util.vector().blockSurface(tv, Direction.NORTH));
+        scene.idle(80);
+
+        scene.overlay().showControls(util.vector().topOf(tv), Pointing.DOWN, 50).rightClick().whileSneaking();
+        scene.idle(7);
+
+        scene.world().modifyBlockEntityNBT(util.select().position(tv), TVBlockEntity.class, tag -> tag.putBoolean("Paused", true));
+        showText(scene, 70, "Sneak and Right-click to pause what is playing",
+                util.vector().blockSurface(tv, Direction.NORTH));
+        scene.idle(80);
         scene.markAsFinished();
     }
-
-    public static void tempGeneric(SceneBuilder builder, SceneBuildingUtil util) {
-        CreateSceneBuilder scene = startScene(builder, "television", "Video System", 7);
-        Selection cog = util.select().position(7, 1, 1);
-        BlockState generator = placeGenerator(scene, util, util.grid().at(6, 1, 1), Direction.EAST, 32);
-        if (generator != null) {
-            updateTv(scene, util.grid().at(5, 1, 1), tv -> tv.setHasEnergy(true));
-        }
-        scene.idle(10);
-        scene.world().showSection(util.select().layersFrom(1).substract(cog), Direction.DOWN);
-        if (hasShaft(generator)) {
-            scene.world().showSection(util.select().position(7, 0, 2), Direction.UP);
-            scene.world().showSection(cog, Direction.DOWN);
-        }
-        scene.idle(60);
-    }
-
 
     public static void videoCamera(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = startScene(builder, "video_camera", "Filming with Video Cameras", 5);
@@ -90,7 +96,7 @@ public class TelevisionScenes {
         Vec3 cameraFront = util.vector().blockSurface(camera, Direction.NORTH);
         Vec3 cameraTop = util.vector().topOf(camera);
         scene.idle(10);
-        scene.world().showSection(util.select().position(camera), Direction.DOWN);
+        showBlock(scene, util, camera, Direction.DOWN);
         scene.idle(15);
         showText(scene, 60, "Video Cameras film what is in front of them", cameraFront);
         scene.idle(70);
@@ -133,6 +139,99 @@ public class TelevisionScenes {
         scene.markAsFinished();
     }
 
+    public static void broadcastAntenna(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = startScene(builder, "broadcast_antenna", "Broadcasting video with Antennas", 7);
+        BlockPos cassettePlayer = util.grid().at(1, 1, 2);
+        BlockPos sender = util.grid().at(2, 1, 2);
+        BlockPos receiver = util.grid().at(4, 1, 4);
+        BlockPos tv = util.grid().at(5, 1, 4);
+        Vec3 senderTop = util.vector().topOf(sender);
+        Vec3 receiverTop = util.vector().topOf(receiver);
+
+        scene.idle(10);
+
+        showBlock(scene, util, sender, Direction.DOWN);
+        scene.idle(5);
+        showBlock(scene, util, cassettePlayer, Direction.DOWN);
+        scene.idle(15);
+        showText(scene, 70, "Broadcast Antennas transmit the output of any video source next to them", senderTop);
+        scene.idle(80);
+
+        showBlock(scene, util, receiver, Direction.DOWN);
+        scene.idle(10);
+        scene.world().showSection(util.select().fromTo(tv, tv.above()), Direction.DOWN);
+        scene.idle(5);
+        showGenerator(scene, util, tv);
+        scene.idle(15);
+        scene.overlay().showLine(PonderPalette.GREEN, senderTop, receiverTop, 80);
+        turnOnTv(scene, util, tv);
+        scene.idle(10);
+        showText(scene, 70, "Other Antennas in range receive it and pass it to Televisions next to them", receiverTop);
+        scene.idle(90);
+
+        //slot sits low on side
+        Vec3 slot = util.vector().blockSurface(receiver, Direction.NORTH).subtract(0, 5 / 16f, 0);
+        showText(scene, 80, "Antennas only connect to others on the same frequency", slot);
+        scene.idle(10);
+        scene.overlay().showScrollInput(slot, Direction.NORTH, 60);
+        scene.overlay().showControls(slot, Pointing.DOWN, 60).rightClick();
+        // scene.overlay().showControls(slot, Pointing.RIGHT, 60).scroll();
+        scene.idle(20);
+        updateTv(scene, tv, t -> t.setCableChannels(List.of()));
+        scene.overlay().showLine(PonderPalette.RED, senderTop, receiverTop, 50);
+        scene.idle(60);
+        scene.markAsFinished();
+    }
+
+    public static void antennaRange(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = startScene(builder, "antenna_range", "Extending the range of Antennas", 5);
+        BlockPos antenna = util.grid().at(2, 1, 2);
+        BlockPos rod = antenna.above();
+
+        scene.idle(10);
+        showBlock(scene, util, antenna, Direction.DOWN);
+        scene.idle(15);
+        showText(scene, 50, "Antennas can only reach so far on their own",
+                util.vector().blockSurface(antenna, Direction.WEST));
+        scene.idle(65);
+        showRange(scene, util, antenna, 0);
+
+        //placed late, antennas count rods that are still hidden
+        scene.world().setBlock(rod, Blocks.LIGHTNING_ROD.defaultBlockState(), false);
+        showBlock(scene, util, rod, Direction.DOWN);
+        scene.idle(15);
+        showText(scene, 50, "Use Iron Bars or Lightning Rods to extend their range",
+                util.vector().blockSurface(rod, Direction.WEST));
+        // scene.effects().indicateSuccess(rod);
+        scene.idle(65);
+        showRange(scene, util, rod, 1);
+
+        BlockPos bars = rod.above();
+        BlockState center = Blocks.IRON_BARS.defaultBlockState();
+        scene.world().setBlock(bars, center, false);
+        showBlock(scene, util, bars, Direction.DOWN);
+        scene.idle(15);
+        showRange(scene, util, bars, 2);
+
+        Selection sides = util.select().fromTo(bars.offset(-1, 0, -1), bars.offset(1, 0, 1)).substract(util.select().position(bars));
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            center = center.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(d), true);
+            scene.world().setBlock(bars.relative(d), Blocks.IRON_BARS.defaultBlockState()
+                    .setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(d.getOpposite()), true), false);
+        }
+        scene.world().showSection(sides, Direction.DOWN);
+        scene.idle(15);
+        scene.world().setBlock(bars, center, false);
+        //half for each sides
+        showRange(scene, util, bars.west(), 4);
+        scene.markAsFinished();
+    }
+
+
+    //helpers
+
+
+
     private static CreateSceneBuilder startScene(SceneBuilder builder, String id, String title, int size) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title(id, title);
@@ -148,24 +247,32 @@ public class TelevisionScenes {
                 .pointAt(target);
     }
 
-    @Nullable
-    private static BlockState placeGenerator(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos pos, Direction shaftSide, float speed) {
-        BlockState generator = getGenerator(shaftSide);
-        if (generator != null) {
-            scene.world().setBlock(pos, generator, false);
-            scene.world().setKineticSpeed(util.select().position(pos), speed);
-        }
-        return generator;
+    private static void showRange(SceneBuilder scene, SceneBuildingUtil util, BlockPos pos, int rodBonus) {
+        int range = VistaAeroConfigs.ANTENNA_RANGE.get() + VistaAeroConfigs.getAntennaRangePerRod() * rodBonus;
+        scene.overlay().showText(40)
+                .sharedText("blocks", range)
+                .colored(PonderPalette.MEDIUM)
+                .placeNearTarget()
+                .pointAt(util.vector().blockSurface(pos, Direction.WEST));
+        scene.idle(50);
+    }
+
+    private static void showBlock(SceneBuilder scene, SceneBuildingUtil util, BlockPos pos, Direction dir) {
+        scene.world().showSection(util.select().position(pos), dir);
     }
 
     private static void showGenerator(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos tv) {
+        BlockState generator = getGenerator();
+        if (generator == null) return;
+
         BlockPos pos = tv.south();
-        BlockState generator = placeGenerator(scene, util, pos, Direction.SOUTH, -32);
-        if (hasShaft(generator)) {
-            scene.world().showSection(util.select().position(tv.offset(1, -1, 3)), Direction.UP);
+        scene.world().setBlock(pos, generator, false);
+        scene.world().setKineticSpeed(util.select().position(pos), -32);
+        if (generator.getBlock() instanceof DirectionalKineticBlock) {
+            showBlock(scene, util, tv.offset(1, -1, 3), Direction.UP);
             scene.world().showSection(util.select().fromTo(pos, tv.south(3)), Direction.NORTH);
-        } else if (generator != null) {
-            scene.world().showSection(util.select().position(pos), Direction.NORTH);
+        } else {
+            showBlock(scene, util, pos, Direction.NORTH);
         }
     }
 
@@ -195,19 +302,19 @@ public class TelevisionScenes {
     }
 
     @Nullable
-    private static BlockState getGenerator(Direction shaftSide) {
+    private static BlockState getGenerator() {
         return switch (CommonConfigs.getPowerSource()) {
             case TFMG ->
-                    CompatObjects.TFMG_GENERATOR.get().defaultBlockState().setValue(BlockStateProperties.FACING, shaftSide);
-            case FORGE_ENERGY -> getForgeEnergyGenerator(shaftSide);
+                    CompatObjects.TFMG_GENERATOR.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.SOUTH);
+            case FORGE_ENERGY -> getForgeEnergyGenerator();
             default -> null;
         };
     }
 
     @Nullable
-    private static BlockState getForgeEnergyGenerator(Direction shaftSide) {
+    private static BlockState getForgeEnergyGenerator() {
         if (CompatHandler.CREATE_ADDITION) {
-            return CompatObjects.ALTERNATOR.get().defaultBlockState().setValue(BlockStateProperties.FACING, shaftSide);
+            return CompatObjects.ALTERNATOR.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.SOUTH);
         }
         //generrators of these are huge multiblocks..
         if (CompatHandler.POWER_GRID) return CompatObjects.POWER_GRID_BATTERY.get().defaultBlockState();
@@ -215,10 +322,6 @@ public class TelevisionScenes {
             return CompatObjects.CREATIVE_BATTERY.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP);
         }
         return null;
-    }
-
-    private static boolean hasShaft(@Nullable BlockState generator) {
-        return generator != null && generator.getBlock() instanceof DirectionalKineticBlock;
     }
 
     private static class AzureParrotPose extends ParrotPose.FacePointOfInterestPose {

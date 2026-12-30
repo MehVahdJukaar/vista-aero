@@ -17,8 +17,8 @@ public class VistaAeroConfigs {
 
         builder.icon("broadcast_antenna").push("broadcast_antenna");
         ANTENNA_RANGE = builder
-                .comment("Range of an antenna with no rods, in blocks. Each rod on top adds half of this")
-                .define("range", 128, 16, 4096);
+                .comment("Range of a base antenna. Each rod or bar on top adds half of this")
+                .define("range", 64, 16, 4096);
         builder.pop();
 
         SPEC = builder.build();
