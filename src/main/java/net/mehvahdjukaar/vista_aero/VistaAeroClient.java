@@ -1,6 +1,7 @@
 package net.mehvahdjukaar.vista_aero;
 
 import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
+import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.ponder.foundation.PonderIndex;
 import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
 import net.mehvahdjukaar.vista.VistaMod;
@@ -17,10 +18,7 @@ import net.mehvahdjukaar.vista_aero.client.lens.ThermalLens;
 import net.mehvahdjukaar.vista_aero.client.ponder.VistaAeroPonderPlugin;
 import net.mehvahdjukaar.vista_aero.client.projector.ProjectorScrollValueRenderer;
 import net.mehvahdjukaar.vista_aero.client.projector.ProjectorValueSettingsClient;
-import net.mehvahdjukaar.vista_aero.client.renderer.TabletItemRenderer;
-import net.mehvahdjukaar.vista_aero.client.renderer.VideoCableRenderer;
-import net.mehvahdjukaar.vista_aero.client.renderer.VideoCameraItemRenderer;
-import net.mehvahdjukaar.vista_aero.client.renderer.VideoCameraModel;
+import net.mehvahdjukaar.vista_aero.client.renderer.*;
 import net.mehvahdjukaar.vista_aero.client.video_source.DisplayTextVideoSource;
 import net.mehvahdjukaar.vista_aero.common.cassette.CassettePlayerBlockEntity;
 import net.mehvahdjukaar.vista_aero.common.tv.DisplayTextContent;
@@ -36,6 +34,8 @@ import net.neoforged.neoforge.common.NeoForge;
 
 @EventBusSubscriber(Dist.CLIENT)
 public class VistaAeroClient {
+
+    public static final PartialModel ANTENNA_BULB = PartialModel.of(VistaAero.res("block/broadcast_antenna_bulb"));
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener(VistaAeroClient::onClientTickPost);
@@ -76,6 +76,7 @@ public class VistaAeroClient {
     private static void registerBlockEntityRenderers(ClientHelper.BlockEntityRendererEvent event) {
         event.register(VistaAero.VIDEO_CABLE_CONNECTOR_TILE.get(), VideoCableRenderer::new);
         event.register(VistaAero.VIDEO_SWITCH_TILE.get(), VideoCableRenderer::new);
+        event.register(VistaAero.BROADCAST_ANTENNA_TILE.get(), BroadcastAntennaRenderer::new);
     }
 
     private static void registerParticles(ClientHelper.ParticleEvent event) {

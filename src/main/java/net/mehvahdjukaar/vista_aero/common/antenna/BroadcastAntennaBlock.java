@@ -28,10 +28,7 @@ public class BroadcastAntennaBlock extends DirectionalBlock implements EntityBlo
 
     public static final MapCodec<BroadcastAntennaBlock> CODEC = simpleCodec(BroadcastAntennaBlock::new);
     private static final EnumMap<Direction, VoxelShape> SHAPES = MthUtils.getAllRotatedVoxelShapes(Shapes.or(
-            Block.box(0, 0, 0, 16, 16, 6), Block.box(5, 5, 6, 11, 11, 9),
-            Block.box(3, 3, 9, 13, 13, 10),
-            Block.box(0, 0, 10, 16, 16, 12), Block.box(7, 7, 12, 9, 9, 13),
-            Block.box(6.5, 6.5, 13, 9.5, 9.5, 16)));
+            Block.box(0, 0, 0, 16, 16, 11), Block.box(6, 6, 11, 10, 10, 16)));
 
     public BroadcastAntennaBlock(Properties properties) {
         super(properties);
@@ -79,9 +76,8 @@ public class BroadcastAntennaBlock extends DirectionalBlock implements EntityBlo
 
     @Override
     public float getConnectionStrength(Level level, BlockPos pos, BlockState state, BlockPos to) {
-        if (level.getBlockEntity(pos) instanceof BroadcastAntennaBlockEntity a &&
-                level.getBlockEntity(to) instanceof BroadcastAntennaBlockEntity b) {
-            return a.getStrengthTo(b);
+        if (level.getBlockEntity(pos) instanceof BroadcastAntennaBlockEntity a) {
+            return a.getStrengthTo(to);
         }
 
         return 1;

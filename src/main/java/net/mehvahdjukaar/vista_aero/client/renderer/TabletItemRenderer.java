@@ -1,6 +1,7 @@
 package net.mehvahdjukaar.vista_aero.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.content.redstone.nixieTube.NixieTubeRenderer;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModelRenderer;
@@ -8,11 +9,21 @@ import com.simibubi.create.foundation.item.render.PartialItemModelRenderer;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.animation.AnimationTickHolder;
+import net.createmod.catnip.render.CachedBuffers;
+import net.mehvahdjukaar.moonlight.api.util.math.Vec2i;
+import net.mehvahdjukaar.vista.api.client.IVideoSource;
+import net.mehvahdjukaar.vista.api.client.TvScreenContext;
+import net.mehvahdjukaar.vista.client.renderer.TvBlockEntityRenderer;
+import net.mehvahdjukaar.vista.client.renderer.VistaLevelRenderer;
+import net.mehvahdjukaar.vista.client.textures.TvScreenVertexConsumers;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.mehvahdjukaar.vista_aero.client.TabletClientHandler;
+import net.mehvahdjukaar.vista_aero.client.TabletScreen;
 import net.mehvahdjukaar.vista_aero.common.tablet.TabletItem;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.ItemTransform;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.HumanoidArm;
@@ -24,6 +35,7 @@ import net.minecraft.world.item.ItemStack;
 public class TabletItemRenderer extends CustomRenderedItemModelRenderer {
     protected static final PartialModel KNOB = PartialModel.of(VistaAero.res("item/tablet/knob"));
     protected static final PartialModel GLASS = PartialModel.of(VistaAero.res("item/tablet/glass"));
+    protected static final PartialModel BULB = PartialModel.of(VistaAero.res("item/tablet/bulb"));
     private static final RandomSource RANDOM = RandomSource.create();
 
     @Override
@@ -55,6 +67,11 @@ public class TabletItemRenderer extends CustomRenderedItemModelRenderer {
         renderer.renderSolid(model.getOriginalModel(), light);
         renderer.render(GLASS.get(), light);
 
+        if (TabletItem.isOn(stack)) {
+            drawGlowingBulb(ms, buffer);
+            drawScreen(stack, ms, buffer, pt, light);
+        }
+
         TransformStack.of(ms)
                 .translate(-2 / 16f, 0, -3.5f / 16f)
                 .rotateYDegrees(dial)
@@ -73,6 +90,41 @@ public class TabletItemRenderer extends CustomRenderedItemModelRenderer {
         msr.translate(-(0.56f + hand.translation.x) * handModifier * s, (0.47f - hand.translation.y) * s, (0.37f - hand.translation.z) * s);
         msr.rotateYDegrees(-90 * equip);
         msr.rotateZDegrees(-90 * equip);
+    }
+
+    private static void drawScreen(ItemStack stack, PoseStack ms, MultiBufferSource buffer, float partialTick, int light) {
+        //    if (!TabletItem.isOn(stack)) return;
+        TabletScreen screen = TabletScreen.get(stack);
+        if (screen == null || VistaLevelRenderer.isRenderingShadows()) return;
+
+        IVideoSource source = screen.getVideoSource();
+        Vec2i size = screen.getScreenPixelSize();
+        VertexConsumer vc = source.getScreenVertexConsumer(new TvScreenContext(screen, buffer, partialTick, true, size));
+        var fit = source.getScreenFit().computeBounds(size.x() / (float) size.y());
+
+        ms.pushPose();
+        ms.translate(0, -5.5f / 16f, 2.5f / 16f);
+        TransformStack.of(ms)
+                .rotateZDegrees(90)
+                .rotateYDegrees(-90);
+        ms.translate(0, 0, TvScreenVertexConsumers.getScreenZOffset());
+        TvBlockEntityRenderer.addScreenQuad(vc, ms, fit, 2 / 16f, 2 / 16f,
+                LightTexture.pack(15, LightTexture.sky(light)));
+        ms.popPose();
+    }
+
+
+    private static void drawGlowingBulb(PoseStack ms, MultiBufferSource buffer) {
+        if (buffer instanceof MultiBufferSource.BufferSource bs) {
+            bs.endBatch(Sheets.solidBlockSheet());
+            //glow must draw last since it carries no depth
+        }
+
+        ms.pushPose();
+        ms.translate(-0.5, -0.5, -0.5);
+        BroadcastAntennaRenderer.renderGlowingBulb(CachedBuffers.partial(BULB, VistaAero.BROADCAST_ANTENNA.get().defaultBlockState()),
+                AnimationTickHolder.getRenderTime() * 0.3f, ms, buffer);
+        ms.popPose();
     }
 
     private static void drawFrequency(ItemStack stack, PoseStack ms, MultiBufferSource buffer) {

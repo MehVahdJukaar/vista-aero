@@ -9,6 +9,7 @@ import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
 import net.mehvahdjukaar.vista.VistaMod;
 import net.mehvahdjukaar.vista.api.VideoContent;
+import net.mehvahdjukaar.vista.api.VistaApi;
 import net.mehvahdjukaar.vista_aero.common.antenna.BroadcastAntennaBlock;
 import net.mehvahdjukaar.vista_aero.common.antenna.BroadcastAntennaBlockEntity;
 import net.mehvahdjukaar.vista_aero.common.cable.*;
@@ -16,10 +17,12 @@ import net.mehvahdjukaar.vista_aero.common.cassette.CassettePlayerBlock;
 import net.mehvahdjukaar.vista_aero.common.cassette.CassettePlayerBlockEntity;
 import net.mehvahdjukaar.vista_aero.common.projector.ProjectorValueSettingsInputHandler;
 import net.mehvahdjukaar.vista_aero.common.tablet.TabletItem;
+import net.mehvahdjukaar.vista_aero.common.tablet.TabletSignals;
 import net.mehvahdjukaar.vista_aero.common.tv.DisplayTextContent;
 import net.mehvahdjukaar.vista_aero.common.tv.TvDisplayTarget;
 import net.mehvahdjukaar.vista_aero.configs.VistaAeroConfigs;
 import net.mehvahdjukaar.vista_aero.network.ModNetwork;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
@@ -37,6 +40,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 
+import java.util.UUID;
 import java.util.function.Supplier;
 
 @Mod(VistaAero.MOD_ID)
@@ -102,6 +106,20 @@ public class VistaAero {
                             .networkSynchronized(ByteBufCodecs.VAR_INT)
                             .build());
 
+    public static final Supplier<DataComponentType<UUID>> TUNED_CHANNEL = RegHelper.registerDataComponent(
+            res("tuned_channel"), () ->
+                    DataComponentType.<UUID>builder()
+                            .persistent(UUIDUtil.CODEC)
+                            .networkSynchronized(UUIDUtil.STREAM_CODEC)
+                            .build());
+
+    //not saved
+    public static final Supplier<DataComponentType<TabletSignals>> TABLET_SIGNALS = RegHelper.registerDataComponent(
+            res("tablet_signals"), () ->
+                    DataComponentType.<TabletSignals>builder()
+                            .networkSynchronized(TabletSignals.STREAM_CODEC)
+                            .build());
+
     public static final RegSupplier<Block> CASSETTE_PLAYER = RegHelper.registerBlockWithItem(res("cassette_player"),
             () -> new CassettePlayerBlock(Block.Properties.of()
                     .sound(SoundType.WOOD)
@@ -143,6 +161,8 @@ public class VistaAero {
         ModNetwork.init();
 
         RegHelper.addItemsToTabsRegistration(VistaAero::addItemsToTabs);
+
+        VistaApi.registerFeedViewers(TabletItem::getFeedViewers);
 
         NeoForge.EVENT_BUS.addListener(ProjectorValueSettingsInputHandler::onBlockActivated);
 

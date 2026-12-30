@@ -11,16 +11,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 public class TabletClientHandler {
 
     private static final LerpedFloat equipProgress = LerpedFloat.linear().startWithValue(0);
     private static final LerpedFloat dial = LerpedFloat.angular().startWithValue(0);
-    private static boolean active = false;
-
-    public static void toggle() {
-        active = !active;
-    }
+    @Nullable
+    private static TabletScreen heldScreen = null;
 
     public static float getEquipProgress(float partialTicks) {
         return equipProgress.getValue(partialTicks);
@@ -41,19 +39,29 @@ public class TabletClientHandler {
         }
 
         LocalPlayer player = mc.player;
+        if (player == null) {
+            TabletScreen.clear();
+            heldScreen = null;
+        } else {
+            TabletScreen.tickAll();
+        }
+
         if (player == null || !player.isHolding(VistaAero.TABLET.get())) {
-            active = false;
             equipProgress.startWithValue(0);
+            updateAudio(null);
             return;
         }
-        equipProgress.chase(active ? 1 : 0, .2f, Chaser.EXP);
-        equipProgress.tickChaser();
-
         InteractionHand hand = InteractionHand.MAIN_HAND;
         if (!player.getMainHandItem().is(VistaAero.TABLET.get())) {
             hand = InteractionHand.OFF_HAND;
         }
-        dial.chase(getDialTarget(player.getItemInHand(hand)), .4f, Chaser.EXP);
+        ItemStack stack = player.getItemInHand(hand);
+        updateAudio(TabletScreen.get(stack));
+        boolean active = TabletItem.isOn(stack);
+        equipProgress.chase(active ? 1 : 0, 0.2f, Chaser.EXP);
+        equipProgress.tickChaser();
+
+        dial.chase(getDialTarget(stack), 0.4f, Chaser.EXP);
         dial.tickChaser();
 
         if (active) {
@@ -62,6 +70,16 @@ public class TabletClientHandler {
                 NetworkHelper.sendToServer(new ServerBoundTurnTabletDialPacket(hand));
             }
             attack.setDown(false);
+        }
+    }
+
+    private static void updateAudio(@Nullable TabletScreen screen) {
+        if (heldScreen != null && heldScreen != screen) {
+            heldScreen.getVideoSource().updateAudio(heldScreen, false);
+        }
+        heldScreen = screen;
+        if (screen != null) {
+            screen.getVideoSource().updateAudio(screen, true);
         }
     }
 

@@ -29,6 +29,7 @@ public class BroadcastAntennaBlockEntity extends SmartBlockEntity implements IHa
     private static final float PARTICLE_SPEED = 0.08f;
     private static final int STRENGTH_STEPS = 16;
     private static final int MAX_RODS = 8;
+    public static final int WAVE_INTERVAL = 12;
 
     private static final Map<Level, Set<BroadcastAntennaBlockEntity>> LOADED = new WeakHashMap<>();
 
@@ -60,7 +61,7 @@ public class BroadcastAntennaBlockEntity extends SmartBlockEntity implements IHa
         for (BroadcastAntennaBlockEntity other : LOADED.getOrDefault(level, Set.of())) {
             if (other.getFrequency() != getFrequency())continue;
 
-            double distSq = distanceSqTo(other);
+            double distSq = distanceSqTo(other.worldPosition);
             double maxDist = Math.max(range, other.range);
             if (distSq <= maxDist * maxDist) {
                 found.add(other.worldPosition);
@@ -69,14 +70,28 @@ public class BroadcastAntennaBlockEntity extends SmartBlockEntity implements IHa
         return found;
     }
 
-    private double distanceSqTo(BroadcastAntennaBlockEntity other) {
-        return Sable.HELPER.distanceSquaredWithSubLevels(level, Vec3.atCenterOf(worldPosition), Vec3.atCenterOf(other.worldPosition));
+    public static List<BlockPos> getAntennasReaching(Level level, BlockPos pos, int frequency) {
+        List<BlockPos> found = new ArrayList<>();
+        for (BroadcastAntennaBlockEntity antenna : LOADED.getOrDefault(level, Set.of())) {
+            if (antenna.getFrequency() == frequency) {
+                double distSq = antenna.distanceSqTo(pos);
+                if (distSq <= antenna.range * antenna.range) {
+                    found.add(antenna.worldPosition);
+                }
+            }
+        }
+        return found;
     }
 
-    public float getStrengthTo(BroadcastAntennaBlockEntity other) {
-        //int maxDist = Math.max(range, other.range);
-        //double noiseStart = maxDist * 0.75f;
-        double maxDist = Math.max(range, other.range);
+    private double distanceSqTo(BlockPos other) {
+        return Sable.HELPER.distanceSquaredWithSubLevels(level, Vec3.atCenterOf(worldPosition), Vec3.atCenterOf(other));
+    }
+
+    public float getStrengthTo(BlockPos other) {
+        double maxDist = range;
+        if (level.getBlockEntity(other) instanceof BroadcastAntennaBlockEntity t) {
+            maxDist = Math.max(range, t.range);
+        }
         double fadeRange = VistaAeroConfigs.getAntennaRangePerRod() / 2f;
         double strength = (maxDist - Math.sqrt(distanceSqTo(other))) / fadeRange;
         //in steps or moving antennas would update the network constantly
@@ -152,9 +167,7 @@ public class BroadcastAntennaBlockEntity extends SmartBlockEntity implements IHa
     private void updateMovingLinks() {
         Map<BlockPos, Float> linkStrength = new HashMap<>();
         for (BlockPos p : getLinkedAntennas()) {
-            if (level.getBlockEntity(p) instanceof BroadcastAntennaBlockEntity other) {
-                linkStrength.put(p, getStrengthTo(other));
-            }
+            linkStrength.put(p, getStrengthTo(p));
         }
         if (!linkStrength.equals(lastLinkStrength)) {
             for (BlockPos p : lastLinkStrength.keySet()) {
@@ -205,7 +218,13 @@ public class BroadcastAntennaBlockEntity extends SmartBlockEntity implements IHa
     public void tick() {
         super.tick();
         //game time is frozen in ponder
-        if (level.isClientSide && waveTimer++ % 12 == 0) spawnWaves();
+        if (level.isClientSide && (waveTimer++ % WAVE_INTERVAL == 0)) {
+            spawnWaves();
+        }
+    }
+
+    public float getWaveTime(float partialTick) {
+        return waveTimer - 1 + partialTick;
     }
 
     @Override

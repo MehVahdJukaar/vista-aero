@@ -1,0 +1,70 @@
+{
+  "credit": "Made with Blockbench",
+  "textures": {
+    "0": "vista_aero:item/tablet",
+    "particle": "vista_aero:item/tablet"
+  },
+  "elements": [
+    {
+      "name": "readout_tube",
+      "from": [
+        8,
+        2,
+        2.5
+      ],
+      "to": [
+        11,
+        3,
+        6.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            5.0,
+            5.5,
+            7.0,
+            7.0
+          ],
+          "texture": "#0",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            5.0,
+            7.0,
+            7.0,
+            7.5
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            5.0,
+            7.0,
+            7.0,
+            7.5
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            5.0,
+            7.0,
+            6.5,
+            7.5
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            7.0,
+            6.5,
+            7.5
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}
