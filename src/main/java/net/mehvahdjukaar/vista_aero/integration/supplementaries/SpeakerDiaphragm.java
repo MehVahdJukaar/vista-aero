@@ -1,6 +1,7 @@
 package net.mehvahdjukaar.vista_aero.integration.supplementaries;
 
 import net.mehvahdjukaar.supplementaries.common.block.tiles.SpeakerBlockTile;
+import net.mehvahdjukaar.vista.api.client.IVideoSource;
 import net.mehvahdjukaar.vista.common.tv.TVBlock;
 import net.mehvahdjukaar.vista.common.tv.TVBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -33,9 +34,9 @@ public class SpeakerDiaphragm {
         float target = getLoudestTv(level, pos);
         if (speakingTicks > 0) {
             speakingTicks--;
-            target = Math.max(target, 0.7f);
+            target = Math.max(target, 0.6f);
         }
-        strength = target;
+        strength = Math.max(target, Mth.lerp(0.3f, strength, target));
     }
 
 
@@ -46,7 +47,13 @@ public class SpeakerDiaphragm {
             BlockState s = level.getBlockState(p);
             BlockEntity be = s.getBlock() instanceof TVBlock b ? b.findMasterBlockEntity(level, p, s) : level.getBlockEntity(p);
             if (be instanceof TVBlockEntity tv && tv.isPlaying()) {
-                max = Math.max(max, tv.getVideoSource().getLoudness(tv));
+                IVideoSource source = tv.getVideoSource();
+                float loudness = source.getLoudness(tv);
+                //move a bit always
+                if (source.isPlayingMusic(tv)) {
+                    loudness = 0.3f + 0.7f * loudness;
+                }
+                max = Math.max(max, loudness);
             }
         }
         return max;

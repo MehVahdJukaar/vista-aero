@@ -28,12 +28,11 @@ public class SpeakerBlockTileRenderer implements BlockEntityRenderer<SpeakerBloc
         SpeakerDiaphragm diaphragm = ((ISpeakerWithDiaphragm) tile).vista_aero$getDiaphragm();
         float push = diaphragm.getPush(partialTicks);
 
-        float pixels = push * 0.7f;
-        float scale = 1 + push * 0.08f;
+        float pixels = push * 1.2f;
+        float scale = 1 + push * 0.12f;
         //light in the block itself is always 0
         int frontLight = LevelRenderer.getLightColor(tile.getLevel(), tile.getBlockPos().relative(facing));
 
-        // model faces north create ones face south
         CachedBuffers.partialFacing(VistaAeroClient.SPEAKER_DIAPHRAGM, state, facing.getOpposite())
                 .translate(facing.getStepX() * pixels / 16f, 0, facing.getStepZ() * pixels / 16f)
                 .center()

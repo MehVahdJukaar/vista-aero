@@ -1,0 +1,15 @@
+{
+  "parent": "block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "supplementaries:block/speaker_front"
+  },
+  "children": {
+    "block": {
+      "parent": "supplementaries:block/speaker_block"
+    },
+    "diaphragm": {
+      "parent": "vista_aero:block/speaker_diaphragm"
+    }
+  }
+}
