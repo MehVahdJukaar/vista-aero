@@ -12,7 +12,6 @@ import net.mehvahdjukaar.vista_aero.common.tablet.TabletItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -70,11 +69,6 @@ public class TabletScreen implements ITvAccess {
 
     public IVideoSource getVideoSource() {
         return videoSource;
-    }
-
-    @Override
-    public @Nullable BlockEntity asBlockEntity() {
-        return null;
     }
 
     @Override
