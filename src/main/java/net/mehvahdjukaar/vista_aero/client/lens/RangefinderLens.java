@@ -1,8 +1,8 @@
 package net.mehvahdjukaar.vista_aero.client.lens;
 
 import net.mehvahdjukaar.moonlight.api.integration.SableCompat;
+import net.mehvahdjukaar.vista.api.client.LensOverlayContext;
 import net.mehvahdjukaar.vista.api.client.ViewFinderLens;
-import net.mehvahdjukaar.vista.common.view_finder.ViewFinderBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
@@ -46,10 +46,13 @@ public class RangefinderLens extends ViewFinderLens {
     }
 
     @Override
-    public void renderOverlay(GuiGraphics graphics, ViewFinderBlockEntity tile, Vec3 eye, Quaternionf cameraRot,
-                              float fov, int width, int height, boolean onFeed) {
+    public void renderOverlay(GuiGraphics graphics, LensOverlayContext ctx) {
         Minecraft mc = Minecraft.getInstance();
-        Level level = tile.getLevel();
+        Level level = ctx.tile().getLevel();
+        Vec3 eye = ctx.eye();
+        Quaternionf cameraRot = ctx.cameraRot();
+        int width = ctx.width();
+        int height = ctx.height();
 
         Vec3 dir = new Vec3(cameraRot.transform(new Vector3f(0, 0, -1)));
         Vec3 start = eye.add(dir.scale(0.8));
@@ -88,11 +91,11 @@ public class RangefinderLens extends ViewFinderLens {
         addInfo(lines, level, pos, name, dist);
         if (lines.isEmpty()) return;
 
-        drawSquare(graphics, box, eye, cameraRot, fov, width, height);
+        drawSquare(graphics, box, eye, cameraRot, ctx.fov(), width, height);
 
         //below the timestamp
-        int x = onFeed ? 2 : width / 2 + 16;
-        int y = onFeed ? 14 : height / 2 + 12;
+        int x = ctx.onFeed() ? 2 : width / 2 + 16;
+        int y = ctx.onFeed() ? 14 : height / 2 + 12;
         for (Component line : lines) {
             graphics.drawString(mc.font, line, x, y, -1, true);
             y += 10;
