@@ -1,7 +1,12 @@
 package net.mehvahdjukaar.vista_aero;
 
+import com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual;
+import com.simibubi.create.foundation.item.ItemDescription;
+import com.simibubi.create.foundation.item.TooltipModifier;
 import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
+import net.createmod.catnip.lang.FontHelper;
 import net.createmod.ponder.foundation.PonderIndex;
 import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
 import net.mehvahdjukaar.vista.VistaMod;
@@ -38,6 +43,7 @@ import net.neoforged.neoforge.common.NeoForge;
 public class VistaAeroClient {
 
     public static final PartialModel ANTENNA_BULB = PartialModel.of(VistaAero.res("block/broadcast_antenna_bulb"));
+    public static final PartialModel RADAR_DISH = PartialModel.of(VistaAero.res("block/radar_dish"));
     public static final PartialModel SPEAKER_DIAPHRAGM = PartialModel.of(VistaAero.res("block/speaker_diaphragm"));
 
     public static void init() {
@@ -64,6 +70,13 @@ public class VistaAeroClient {
         ClientHelper.registerRenderType(VistaAero.BROADCAST_ANTENNA.get(), RenderType.cutout());
         ClientHelper.registerRenderType(VistaAero.CASSETTE_PLAYER.get(), RenderType.cutout());
         ClientHelper.registerRenderType(VistaAero.VIDEO_SWITCH.get(), RenderType.cutout());
+
+        Item tablet = VistaAero.TABLET.get();
+        TooltipModifier.REGISTRY.register(tablet, new ItemDescription.Modifier(tablet, FontHelper.Palette.STANDARD_CREATE));
+
+        SimpleBlockEntityVisualizer.builder(VistaAero.RADAR_TILE.get())
+                .factory(SingleAxisRotatingVisual.of(RADAR_DISH))
+                .apply();
     }
 
     private static void onClientTickPost(ClientTickEvent.Post event) {
@@ -80,6 +93,7 @@ public class VistaAeroClient {
         event.register(VistaAero.VIDEO_CABLE_CONNECTOR_TILE.get(), VideoCableRenderer::new);
         event.register(VistaAero.VIDEO_SWITCH_TILE.get(), VideoCableRenderer::new);
         event.register(VistaAero.BROADCAST_ANTENNA_TILE.get(), BroadcastAntennaRenderer::new);
+        event.register(VistaAero.RADAR_TILE.get(), RadarRenderer::new);
         if (CompatHandler.SUPPLEMENTARIES) SuppCompatClient.registerBlockEntityRenderers(event);
     }
 

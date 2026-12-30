@@ -64,3 +64,10 @@ type = "required"
 versionRange = "*"
 ordering = "NONE"
 side = "CLIENT"
+
+[[dependencies.${ mod_id }]]
+modId = "supplementaries"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"

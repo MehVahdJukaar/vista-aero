@@ -16,6 +16,8 @@ import net.mehvahdjukaar.vista_aero.common.cable.*;
 import net.mehvahdjukaar.vista_aero.common.cassette.CassettePlayerBlock;
 import net.mehvahdjukaar.vista_aero.common.cassette.CassettePlayerBlockEntity;
 import net.mehvahdjukaar.vista_aero.common.projector.ProjectorValueSettingsInputHandler;
+import net.mehvahdjukaar.vista_aero.common.radar.RadarBlock;
+import net.mehvahdjukaar.vista_aero.common.radar.RadarBlockEntity;
 import net.mehvahdjukaar.vista_aero.common.tablet.TabletItem;
 import net.mehvahdjukaar.vista_aero.common.tablet.TabletSignals;
 import net.mehvahdjukaar.vista_aero.common.tv.DisplayTextContent;
@@ -140,6 +142,17 @@ public class VistaAero {
     public static final Supplier<BlockEntityType<VideoSwitchBlockEntity>> VIDEO_SWITCH_TILE =
             RegHelper.registerBlockEntityType(res("video_switch"),
                     VideoSwitchBlockEntity::new, VIDEO_SWITCH);
+
+    public static final Supplier<Block> RADAR = RegHelper.registerBlockWithItem(res("radar"),
+            () -> new RadarBlock(Block.Properties.of()
+                    .sound(SoundType.WOOD)
+                    .mapColor(MapColor.TERRACOTTA_YELLOW)
+                    .noOcclusion()
+                    .strength(1.5F)));
+
+    public static final Supplier<BlockEntityType<RadarBlockEntity>> RADAR_TILE =
+            RegHelper.registerBlockEntityType(res("radar"),
+                    RadarBlockEntity::new, RADAR);
 
     public static final Supplier<MapCodec<? extends VideoContent>> DISPLAY_TEXT_CONTENT =
             RegHelper.register(res("display_text"),
