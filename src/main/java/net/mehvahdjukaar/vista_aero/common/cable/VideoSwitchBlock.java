@@ -1,6 +1,7 @@
 package net.mehvahdjukaar.vista_aero.common.cable;
 
 import com.mojang.serialization.MapCodec;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import net.mehvahdjukaar.moonlight.api.util.Utils;
 import net.mehvahdjukaar.moonlight.api.util.math.MthUtils;
 import net.mehvahdjukaar.vista.common.cable.CableNetwork;
@@ -16,6 +17,8 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -23,10 +26,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class VideoSwitchBlock extends DiodeBlock implements ICablePlugBlock {
+public class VideoSwitchBlock extends DiodeBlock implements ICablePlugBlock, IWrenchable {
 
 
     public static final MapCodec<VideoSwitchBlock> CODEC = simpleCodec(VideoSwitchBlock::new);
+    public static final BooleanProperty INVERTED = BlockStateProperties.INVERTED;
 
 
     //facing north
@@ -39,7 +43,8 @@ public class VideoSwitchBlock extends DiodeBlock implements ICablePlugBlock {
         super(properties);
         this.registerDefaultState(stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
-                .setValue(POWERED, false));
+                .setValue(POWERED, false)
+                .setValue(INVERTED, false));
     }
 
     @Override
@@ -49,7 +54,12 @@ public class VideoSwitchBlock extends DiodeBlock implements ICablePlugBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, POWERED);
+        builder.add(FACING, POWERED, INVERTED);
+    }
+
+    @Override
+    public BlockState getRotatedBlockState(BlockState originalState, Direction targetedFace) {
+        return originalState.cycle(INVERTED);
     }
 
 
@@ -79,7 +89,8 @@ public class VideoSwitchBlock extends DiodeBlock implements ICablePlugBlock {
         Direction front = state.getValue(FACING).getOpposite();
 
         if (side == front) return true;
-        return side == (state.getValue(POWERED) ? front.getClockWise() : front.getCounterClockWise());
+        boolean flipped = state.getValue(POWERED) != state.getValue(INVERTED);
+        return side == (flipped ? front.getClockWise() : front.getCounterClockWise());
     }
 
     @Override

@@ -1,0 +1,6 @@
+{
+  "parent": "vista_aero:block/video_switch_on",
+  "textures": {
+    "top": "vista_aero:block/video_switch"
+  }
+}

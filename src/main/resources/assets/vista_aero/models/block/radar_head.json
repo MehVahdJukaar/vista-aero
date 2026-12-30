@@ -1,0 +1,312 @@
+{
+  "parent": "block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "radar": "vista_aero:block/radar",
+    "axis": "create:block/axis",
+    "axis_top": "create:block/axis_top",
+    "particle": "create:block/brass_casing"
+  },
+  "elements": [
+    {
+      "name": "Shaft",
+      "from": [
+        6,
+        0,
+        6
+      ],
+      "to": [
+        10,
+        1,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            15,
+            10,
+            16
+          ],
+          "texture": "#axis"
+        },
+        "east": {
+          "uv": [
+            6,
+            15,
+            10,
+            16
+          ],
+          "texture": "#axis"
+        },
+        "south": {
+          "uv": [
+            6,
+            15,
+            10,
+            16
+          ],
+          "texture": "#axis"
+        },
+        "west": {
+          "uv": [
+            6,
+            15,
+            10,
+            16
+          ],
+          "texture": "#axis"
+        },
+        "down": {
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ],
+          "texture": "#axis_top"
+        }
+      }
+    },
+    {
+      "name": "Turntable",
+      "from": [
+        3,
+        6,
+        3
+      ],
+      "to": [
+        13,
+        7,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            14.0,
+            5.0,
+            14.5
+          ],
+          "texture": "#radar"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            14.0,
+            5.0,
+            14.5
+          ],
+          "texture": "#radar"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            14.0,
+            5.0,
+            14.5
+          ],
+          "texture": "#radar"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            14.0,
+            5.0,
+            14.5
+          ],
+          "texture": "#radar"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            9.0,
+            5.0,
+            14.0
+          ],
+          "texture": "#radar"
+        }
+      }
+    },
+    {
+      "name": "Neck",
+      "from": [
+        5,
+        7,
+        5
+      ],
+      "to": [
+        11,
+        9,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.0,
+            9.0,
+            8.0,
+            10.0
+          ],
+          "texture": "#radar"
+        },
+        "east": {
+          "uv": [
+            5.0,
+            9.0,
+            8.0,
+            10.0
+          ],
+          "texture": "#radar"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            9.0,
+            8.0,
+            10.0
+          ],
+          "texture": "#radar"
+        },
+        "west": {
+          "uv": [
+            5.0,
+            9.0,
+            8.0,
+            10.0
+          ],
+          "texture": "#radar"
+        }
+      }
+    },
+    {
+      "name": "Scanner",
+      "from": [
+        1,
+        9,
+        6
+      ],
+      "to": [
+        15,
+        14,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            7.0,
+            2.5
+          ],
+          "texture": "#radar"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            2.5,
+            7.0,
+            5.0
+          ],
+          "texture": "#radar"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            5.0,
+            7.0,
+            7.0
+          ],
+          "texture": "#radar"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            7.0,
+            7.0,
+            9.0
+          ],
+          "texture": "#radar"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            0.0,
+            9.0,
+            2.5
+          ],
+          "texture": "#radar"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            0.0,
+            9.0,
+            2.5
+          ],
+          "texture": "#radar"
+        }
+      }
+    },
+    {
+      "name": "Cage",
+      "from": [
+        4.5,
+        9.5,
+        10
+      ],
+      "to": [
+        11.5,
+        13.5,
+        13
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            9.0,
+            0.0,
+            12.5,
+            2.0
+          ],
+          "texture": "#radar"
+        },
+        "up": {
+          "uv": [
+            9.0,
+            2.0,
+            12.5,
+            3.5
+          ],
+          "texture": "#radar"
+        },
+        "down": {
+          "uv": [
+            9.0,
+            2.0,
+            12.5,
+            3.5
+          ],
+          "texture": "#radar"
+        },
+        "east": {
+          "uv": [
+            12.5,
+            0.0,
+            14.0,
+            2.0
+          ],
+          "texture": "#radar"
+        },
+        "west": {
+          "uv": [
+            12.5,
+            0.0,
+            14.0,
+            2.0
+          ],
+          "texture": "#radar"
+        }
+      }
+    }
+  ]
+}

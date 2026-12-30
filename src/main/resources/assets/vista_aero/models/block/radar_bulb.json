@@ -1,0 +1,70 @@
+{
+  "parent": "block/block",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "radar": "vista_aero:block/radar",
+    "particle": "create:block/brass_casing"
+  },
+  "elements": [
+    {
+      "name": "Bulb",
+      "from": [
+        5,
+        10,
+        10
+      ],
+      "to": [
+        11,
+        13,
+        12.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            9.0,
+            3.5,
+            12.0,
+            5.0
+          ],
+          "texture": "#radar"
+        },
+        "up": {
+          "uv": [
+            9.0,
+            5.0,
+            12.0,
+            6.0
+          ],
+          "texture": "#radar"
+        },
+        "down": {
+          "uv": [
+            9.0,
+            5.0,
+            12.0,
+            6.0
+          ],
+          "texture": "#radar"
+        },
+        "east": {
+          "uv": [
+            9.0,
+            3.5,
+            10.0,
+            5.0
+          ],
+          "texture": "#radar"
+        },
+        "west": {
+          "uv": [
+            9.0,
+            3.5,
+            10.0,
+            5.0
+          ],
+          "texture": "#radar"
+        }
+      }
+    }
+  ]
+}

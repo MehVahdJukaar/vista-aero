@@ -1,7 +1,6 @@
 package net.mehvahdjukaar.vista_aero.client.video_source;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import net.mehvahdjukaar.moonlight.api.client.texture_renderer.DynamicTextureRenderer;
 import net.mehvahdjukaar.moonlight.api.client.texture_renderer.RenderableDynamicTexture;
 import net.mehvahdjukaar.vista.api.client.IVideoSource;
@@ -9,13 +8,10 @@ import net.mehvahdjukaar.vista.api.client.TvScreenContext;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.mehvahdjukaar.vista_aero.common.radar.RadarBlockEntity;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.List;
 
 public record RadarVideoSource(RadarBlockEntity radar) implements IVideoSource {
     private static final int SIZE = 64;
@@ -23,22 +19,21 @@ public record RadarVideoSource(RadarBlockEntity radar) implements IVideoSource {
     @Override
     public VertexConsumer getScreenVertexConsumer(TvScreenContext ctx) {
         ResourceLocation id = VistaAero.res("radar_" + radar.getBroadcastUUID());
-        RadarTexture texture = DynamicTextureRenderer.requestTexture(id, () -> new RadarTexture(id));
+        RadarTexture texture = DynamicTextureRenderer.requestTexture(id, () -> new RadarTexture(id, radar));
         if (texture == null) return ctx.getNoise();
         if (ctx.shouldUpdate()) {
-            texture.dots = radar.getDots();
-            texture.angle = KineticBlockEntityRenderer.getAngleForBe(radar, radar.getBlockPos(), Direction.Axis.Y);
+            texture.radar = radar;
             texture.setUpdateNextTick(true);
         }
         return ctx.getTexture(id);
     }
 
     private static class RadarTexture extends RenderableDynamicTexture {
-        private List<Vec3> dots = List.of();
-        private float angle = 0;
+        private RadarBlockEntity radar;
 
-        public RadarTexture(ResourceLocation id) {
+        public RadarTexture(ResourceLocation id, RadarBlockEntity radar) {
             super(id, SIZE, (RadarTexture t) -> t.doTheRader());
+            this.radar = radar;
         }
 
         private void doTheRader() {
@@ -46,6 +41,7 @@ public record RadarVideoSource(RadarBlockEntity radar) implements IVideoSource {
                 g.pose().scale(16f / SIZE, 16f / SIZE, 1);
                 g.fill(0, 0, SIZE, SIZE, 0xff003300);
 
+                float angle = radar.getLineAngle();
                 float c = SIZE / 2f;
                 float length = SIZE * 0.75f;
                 drawLine(g, c, c,
@@ -54,10 +50,10 @@ public record RadarVideoSource(RadarBlockEntity radar) implements IVideoSource {
                         0xff7ac57a, true);
 
                 float scale = SIZE / (RadarBlockEntity.RANGE * 2f);
-                for (Vec3 v : dots) {
-                    int x = Mth.floor(SIZE / 2f + v.x * scale);
-                    int y = Mth.floor(SIZE / 2f - v.z * scale);
-                    g.fill(x, y, x + 1, y + 1, 0xff00ff00);
+                for (Vec3 d : radar.getDots()) {
+                    int x = Mth.floor(SIZE / 2f + d.x * scale);
+                    int y = Mth.floor(SIZE / 2f - d.z * scale);
+                    g.fill(x, y, x + 1, y + 1, FastColor.ARGB32.color((int) (255 * radar.getBrightness(d)), 0x00ff00));
                 }
             });
         }
