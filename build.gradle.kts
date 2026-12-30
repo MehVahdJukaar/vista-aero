@@ -15,6 +15,7 @@ dependencies {
     modCompileOnly("maven.modrinth:sable:vmXpTRHT") // 2.0.7
     modCompileOnly("dev.simulated_team.simulated:simulated-neoforge-1.21.1:1.3.2") { isTransitive = false }
     modCompileOnly("maven.modrinth:create:UjX6dr61") // 6.0.10
+    modCompileOnly("net.mehvahdjukaar:supplementaries-neoforge:1.21.1-4.1.0") { isTransitive = false }
     compileOnly("net.createmod.ponder:ponder-neoforge:1.0.87+mc1.21.1") { isTransitive = false }
     compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:1.0.6")
     compileOnly("dev.engine-room.flywheel:flywheel-neoforge-1.21.1:1.0.6") { isTransitive = false }

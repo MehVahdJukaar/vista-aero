@@ -1,0 +1,33 @@
+{
+  "parent": "block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "diaphragm": "vista_aero:block/speaker_diaphragm",
+    "particle": "#diaphragm"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        2,
+        -0.25
+      ],
+      "to": [
+        14,
+        14,
+        -0.25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#diaphragm"
+        }
+      }
+    }
+  ]
+}

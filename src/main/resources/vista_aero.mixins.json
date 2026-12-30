@@ -7,7 +7,9 @@
     "EntityRendererMixin",
     "FogRendererMixin",
     "LevelRendererMixin",
-    "LightTextureMixin"
+    "LightTextureMixin",
+    "compat.CompatSpeakerBlockMixin",
+    "compat.CompatSpeakerBlockTileMixin"
   ],
   "injectors": {
     "defaultRequire": 1

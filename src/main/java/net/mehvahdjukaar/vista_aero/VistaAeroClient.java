@@ -8,6 +8,7 @@ import net.mehvahdjukaar.vista.VistaMod;
 import net.mehvahdjukaar.vista.VistaModClient;
 import net.mehvahdjukaar.vista.api.ITvCassette;
 import net.mehvahdjukaar.vista.api.VistaClientApi;
+import net.mehvahdjukaar.vista.integration.CompatHandler;
 import net.mehvahdjukaar.vista_aero.client.AntennaWaveParticle;
 import net.mehvahdjukaar.vista_aero.client.ClientCableItemHandler;
 import net.mehvahdjukaar.vista_aero.client.TabletClientHandler;
@@ -22,6 +23,7 @@ import net.mehvahdjukaar.vista_aero.client.renderer.*;
 import net.mehvahdjukaar.vista_aero.client.video_source.DisplayTextVideoSource;
 import net.mehvahdjukaar.vista_aero.common.cassette.CassettePlayerBlockEntity;
 import net.mehvahdjukaar.vista_aero.common.tv.DisplayTextContent;
+import net.mehvahdjukaar.vista_aero.integration.supplementaries.SuppCompatClient;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -36,6 +38,7 @@ import net.neoforged.neoforge.common.NeoForge;
 public class VistaAeroClient {
 
     public static final PartialModel ANTENNA_BULB = PartialModel.of(VistaAero.res("block/broadcast_antenna_bulb"));
+    public static final PartialModel SPEAKER_DIAPHRAGM = PartialModel.of(VistaAero.res("block/speaker_diaphragm"));
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener(VistaAeroClient::onClientTickPost);
@@ -77,6 +80,7 @@ public class VistaAeroClient {
         event.register(VistaAero.VIDEO_CABLE_CONNECTOR_TILE.get(), VideoCableRenderer::new);
         event.register(VistaAero.VIDEO_SWITCH_TILE.get(), VideoCableRenderer::new);
         event.register(VistaAero.BROADCAST_ANTENNA_TILE.get(), BroadcastAntennaRenderer::new);
+        if (CompatHandler.SUPPLEMENTARIES) SuppCompatClient.registerBlockEntityRenderers(event);
     }
 
     private static void registerParticles(ClientHelper.ParticleEvent event) {
