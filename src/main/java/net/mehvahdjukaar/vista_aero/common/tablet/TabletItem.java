@@ -69,8 +69,12 @@ public class TabletItem extends Item {
 
         if (!player.isShiftKeyDown()) {
             if (player instanceof ServerPlayer sp) {
-                if (isOn(heldItem)) heldItem.remove(VistaAero.TABLET_SIGNALS.get());
-                else turnOn(sp, heldItem);
+                if (isOn(heldItem)) {
+                    turnOff(player, heldItem);
+                } else {
+                    turnOn(sp, heldItem);
+                    world.playSound(null, player, VistaMod.TV_TURN_ON_SOUND.get(), SoundSource.PLAYERS, 0.5f, 1.2f);
+                }
             }
             player.getCooldowns().addCooldown(this, 2);
         }
@@ -83,7 +87,7 @@ public class TabletItem extends Item {
         if (!isOn(stack) || !(entity instanceof ServerPlayer player)) return;
         boolean isHeld = player.getMainHandItem() == stack || player.getOffhandItem() == stack;
         if (!isHeld) {
-            stack.remove(VistaAero.TABLET_SIGNALS.get());
+            turnOff(player, stack);
             return;
         }
         int interval = player.getKnownMovement().lengthSqr() > 0 ? MOVING_UPDATE_INTERVAL : UPDATE_INTERVAL;
@@ -102,13 +106,18 @@ public class TabletItem extends Item {
 
     @Override
     public boolean onDroppedByPlayer(ItemStack stack, Player player) {
-        stack.remove(VistaAero.TABLET_SIGNALS.get());
+        if (isOn(stack)) turnOff(player, stack);
         return super.onDroppedByPlayer(stack, player);
     }
 
     private static void turnOn(ServerPlayer player, ItemStack stack) {
         stack.set(VistaAero.TABLET_SIGNALS.get(), new TabletSignals(List.of(), player.level().getGameTime()));
         CableNetwork.markChanged(player.level(), new TabletReceiver(player, stack));
+    }
+
+    private static void turnOff(Player player, ItemStack stack) {
+        stack.remove(VistaAero.TABLET_SIGNALS.get());
+        player.level().playSound(null, player, VistaMod.TV_TURN_OFF_SOUND.get(), SoundSource.PLAYERS, 0.5f, 1.2f);
     }
 
     public static List<VistaApi.FeedViewer> getFeedViewers(ServerLevel level) {

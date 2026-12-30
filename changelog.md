@@ -1,1 +1,3 @@
 - supplementaries speaker blocks have a diaphragm that moves with what they play
+- tablet plays sounds when turned on and off
+- antennas hum

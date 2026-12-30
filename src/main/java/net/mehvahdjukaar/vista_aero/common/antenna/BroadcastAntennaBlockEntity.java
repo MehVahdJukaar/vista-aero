@@ -15,6 +15,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.IronBarsBlock;
@@ -30,6 +31,7 @@ public class BroadcastAntennaBlockEntity extends SmartBlockEntity implements IHa
     private static final int STRENGTH_STEPS = 16;
     private static final int MAX_RODS = 8;
     public static final int WAVE_INTERVAL = 12;
+    private static final int HUM_INTERVAL = 96;
 
     private static final Map<Level, Set<BroadcastAntennaBlockEntity>> LOADED = new WeakHashMap<>();
 
@@ -218,8 +220,13 @@ public class BroadcastAntennaBlockEntity extends SmartBlockEntity implements IHa
     public void tick() {
         super.tick();
         //game time is frozen in ponder
-        if (level.isClientSide && (waveTimer++ % WAVE_INTERVAL == 0)) {
-            spawnWaves();
+        if (level.isClientSide) {
+            if (waveTimer % HUM_INTERVAL == 0) {
+                level.playLocalSound(worldPosition, VistaAero.ANTENNA_AMBIENT_SOUND.get(), SoundSource.BLOCKS, 1, 1, false);
+            }
+            if (waveTimer++ % WAVE_INTERVAL == 0) {
+                spawnWaves();
+            }
         }
     }
 

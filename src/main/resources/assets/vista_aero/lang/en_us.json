@@ -47,6 +47,7 @@
   "vista_aero.ponder.antenna_range.text_2": "Use Iron Bars or Lightning Rods to extend their range",
   "subtitles.vista_aero.video_cable.connect": "Cable Connects",
   "subtitles.vista_aero.video_cable.break": "Cable Snaps",
+  "subtitles.vista_aero.broadcast_antenna.ambient": "Antenna Hums",
   "message.vista_aero.video_cable.full": "Both plugs are taken",
   "message.vista_aero.video_cable.already_linked": "Already connected",
   "message.vista_aero.video_cable.too_far": "Too far",

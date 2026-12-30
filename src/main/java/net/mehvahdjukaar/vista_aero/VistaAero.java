@@ -70,6 +70,7 @@ public class VistaAero {
 
     public static final RegSupplier<SoundEvent> CABLE_CONNECT_SOUND = RegHelper.registerSound(res("item.video_cable.connect"));
     public static final RegSupplier<SoundEvent> CABLE_BREAK_SOUND = RegHelper.registerSound(res("item.video_cable.break"));
+    public static final RegSupplier<SoundEvent> ANTENNA_AMBIENT_SOUND = RegHelper.registerSound(res("block.broadcast_antenna.ambient"));
 
     public static final RegSupplier<Block> BROADCAST_ANTENNA = RegHelper.registerBlockWithItem(res("broadcast_antenna"),
             () -> new BroadcastAntennaBlock(Block.Properties.of()
