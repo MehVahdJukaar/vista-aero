@@ -176,9 +176,7 @@ public class VideoCableConnectorBlock extends DirectionalBlock implements ICable
 
     @Override
     public void addConnectedPositions(Level level, BlockPos pos, BlockState state, List<BlockPos> out) {
-        for (Direction dir : Direction.values()) {
-            out.add(pos.relative(dir));
-        }
+        out.add(pos.relative(state.getValue(FACING).getOpposite()));
         if (level.getBlockEntity(pos) instanceof VideoCableConnectorBlockEntity be) {
             for (int i = 0; i < 2; i++) {
                 BlockPos link = be.getLink(i);
@@ -187,6 +185,12 @@ public class VideoCableConnectorBlock extends DirectionalBlock implements ICable
                 }
             }
         }
+    }
+
+    @Override
+    public boolean canConnectFrom(Level level, BlockPos pos, BlockState state, BlockPos from) {
+        if (from.equals(pos.relative(state.getValue(FACING).getOpposite()))) return true;
+        return level.getBlockEntity(pos) instanceof VideoCableConnectorBlockEntity be && be.getPlug(from) != -1;
     }
 
     @Override
