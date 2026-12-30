@@ -46,13 +46,13 @@ public class TabletClientHandler {
             TabletScreen.tickAll();
         }
 
-        if (player == null || !player.isHolding(VistaAero.TABLET.get())) {
+        if (player == null || !player.isHolding(VistaAero.HANDHELD_MONITOR.get())) {
             equipProgress.startWithValue(0);
             updateAudio(null);
             return;
         }
         InteractionHand hand = InteractionHand.MAIN_HAND;
-        if (!player.getMainHandItem().is(VistaAero.TABLET.get())) {
+        if (!player.getMainHandItem().is(VistaAero.HANDHELD_MONITOR.get())) {
             hand = InteractionHand.OFF_HAND;
         }
         ItemStack stack = player.getItemInHand(hand);

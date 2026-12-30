@@ -36,9 +36,9 @@ import net.minecraft.world.item.ItemStack;
 
 //stuff from LinkedControllerItemRenderer
 public class TabletItemRenderer extends CustomRenderedItemModelRenderer {
-    protected static final PartialModel KNOB = PartialModel.of(VistaAero.res("item/tablet/knob"));
-    protected static final PartialModel GLASS = PartialModel.of(VistaAero.res("item/tablet/glass"));
-    protected static final PartialModel BULB = PartialModel.of(VistaAero.res("item/tablet/bulb"));
+    protected static final PartialModel KNOB = PartialModel.of(VistaAero.res("item/handheld_monitor/knob"));
+    protected static final PartialModel GLASS = PartialModel.of(VistaAero.res("item/handheld_monitor/glass"));
+    protected static final PartialModel BULB = PartialModel.of(VistaAero.res("item/handheld_monitor/bulb"));
     private static final RandomSource RANDOM = RandomSource.create();
 
     @Override
@@ -57,7 +57,7 @@ public class TabletItemRenderer extends CustomRenderedItemModelRenderer {
                 rightHanded ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND : ItemDisplayContext.FIRST_PERSON_RIGHT_HAND;
 
         float dial = TabletClientHandler.getDialTarget(stack);
-        boolean noControllerInMain = !mc.player.getMainHandItem().is(VistaAero.TABLET.get());
+        boolean noControllerInMain = !mc.player.getMainHandItem().is(VistaAero.HANDHELD_MONITOR.get());
 
         if (transformType == mainHand || (transformType == offHand && noControllerInMain)) {
             float equip = TabletClientHandler.getEquipProgress(pt);

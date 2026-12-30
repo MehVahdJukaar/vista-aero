@@ -71,7 +71,7 @@ public class VistaAeroClient {
         ClientHelper.registerRenderType(VistaAero.CASSETTE_PLAYER.get(), RenderType.cutout());
         ClientHelper.registerRenderType(VistaAero.VIDEO_SWITCH.get(), RenderType.cutout());
 
-        Item tablet = VistaAero.TABLET.get();
+        Item tablet = VistaAero.HANDHELD_MONITOR.get();
         TooltipModifier.REGISTRY.register(tablet, new ItemDescription.Modifier(tablet, FontHelper.Palette.STANDARD_CREATE));
 
         SimpleBlockEntityVisualizer.builder(VistaAero.RADAR_TILE.get())
@@ -111,7 +111,7 @@ public class VistaAeroClient {
 
     @SubscribeEvent
     public static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
-        Item tablet = VistaAero.TABLET.get();
+        Item tablet = VistaAero.HANDHELD_MONITOR.get();
         event.registerItem(SimpleCustomRenderer.create(tablet, new TabletItemRenderer()), tablet);
     }
 

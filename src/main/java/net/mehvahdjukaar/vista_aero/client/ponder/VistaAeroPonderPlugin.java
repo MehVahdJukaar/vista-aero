@@ -52,7 +52,7 @@ public class VistaAeroPonderPlugin implements PonderPlugin {
                 .add(VistaAero.BROADCAST_ANTENNA.get())
                 .add(VistaAero.VIDEO_CABLE_CONNECTOR.get())
                 .add(VistaAero.VIDEO_CABLE.get())
-                .add(VistaAero.TABLET.get());
+                .add(VistaAero.HANDHELD_MONITOR.get());
 
         itemHelper.addToTag(AllCreatePonderTags.DISPLAY_TARGETS)
                 .add(VistaMod.TV.get())

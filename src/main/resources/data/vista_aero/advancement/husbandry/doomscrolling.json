@@ -2,7 +2,7 @@
   "parent": "minecraft:husbandry/root",
   "display": {
     "icon": {
-      "id": "vista_aero:tablet"
+      "id": "vista_aero:handheld_monitor"
     },
     "title": {
       "translate": "advancements.husbandry.vista_aero.doomscrolling.title"

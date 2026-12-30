@@ -2,8 +2,8 @@
   "credit": "Made with Blockbench",
   "parent": "block/block",
   "textures": {
-    "0": "vista_aero:item/tablet",
-    "particle": "vista_aero:item/tablet"
+    "0": "vista_aero:item/handheld_monitor",
+    "particle": "vista_aero:item/handheld_monitor"
   },
   "elements": [
     {

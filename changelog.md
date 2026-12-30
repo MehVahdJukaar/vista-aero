@@ -1,3 +1,7 @@
-- supplementaries speaker blocks have a diaphragm that moves with what they play
-- tablet plays sounds when turned on and off
-- antennas hum
+- requires vista 7.2.1
+- added handheld monitor
+- projectors fov, yaw and pitch can now be changed
+- antennas frequency is now a number
+- changed antenna model
+- new ponders
+- supplementaries speaker blocks have new look here and are animated

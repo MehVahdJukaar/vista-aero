@@ -92,7 +92,7 @@ public class VistaAero {
     public static final Supplier<Item> RESONATOR = RegHelper.registerItem(res("resonator"),
             () -> new Item(new Item.Properties()));
 
-    public static final Supplier<Item> TABLET = RegHelper.registerItem(res("tablet"),
+    public static final Supplier<Item> HANDHELD_MONITOR = RegHelper.registerItem(res("handheld_monitor"),
             () -> new TabletItem(new Item.Properties().stacksTo(1)));
 
     public static final Supplier<DataComponentType<Integer>> FREQUENCY = RegHelper.registerDataComponent(
@@ -189,6 +189,6 @@ public class VistaAero {
         event.addAfter(VISTA_TAB, i -> i.is(VistaMod.TV.get().asItem()), CASSETTE_PLAYER.get());
         event.addBefore(VISTA_TAB, i -> i.is(VistaMod.CRYSTALLINE.get()) || i.is(VistaMod.SOJOURN_MUSIC_DISC.get()),
                 BROADCAST_ANTENNA.get(), VIDEO_CABLE_CONNECTOR.get(), VIDEO_CABLE.get(),
-                VIDEO_SWITCH.get(), TABLET.get(), OPTIC_MECHANISM.get(), RESONATOR.get());
+                VIDEO_SWITCH.get(), HANDHELD_MONITOR.get(), OPTIC_MECHANISM.get(), RESONATOR.get());
     }
 }
