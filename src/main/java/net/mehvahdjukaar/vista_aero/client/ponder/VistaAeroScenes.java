@@ -59,6 +59,10 @@ public class VistaAeroScenes {
 
         scene.idle(10);
         showGenerator(scene, util, tv);
+        if (CommonConfigs.doesTvNeedExternalPower()) {
+            scene.idle(15);
+            showRequiredPower(scene, util, tv);
+        }
         showBlock(scene, util, tv.above(), Direction.DOWN);
         showBlock(scene, util, cassettePlayer, Direction.EAST);
         scene.idle(10);
@@ -274,6 +278,21 @@ public class VistaAeroScenes {
         } else {
             showBlock(scene, util, pos, Direction.NORTH);
         }
+    }
+
+    private static void showRequiredPower(SceneBuilder scene, SceneBuildingUtil util, BlockPos tv) {
+        BlockPos target = getGenerator() == null ? tv : tv.south();
+        var text = scene.overlay().showText(70)
+                .attachKeyFrame()
+                .colored(PonderPalette.OUTPUT)
+                .placeNearTarget()
+                .pointAt(util.vector().blockSurface(target, Direction.WEST));
+        switch (CommonConfigs.getPowerSource()) {
+            case FORGE_ENERGY -> text.sharedText("requires_fe", CommonConfigs.TV_ENERGY_CONSUMPTION_RATE.get());
+            case TFMG -> text.sharedText("requires_tfmg", TVBlockEntity.TFMG_RESISTANCE).colored(PonderPalette.INPUT);
+            default -> text.sharedText("requires_power");
+        }
+        scene.idle(80);
     }
 
     private static void turnOnTv(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos tv) {

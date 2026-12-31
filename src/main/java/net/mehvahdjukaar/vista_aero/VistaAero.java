@@ -4,6 +4,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.api.behaviour.display.DisplayTarget;
 import com.simibubi.create.api.registry.CreateRegistries;
+import com.simibubi.create.api.stress.BlockStressValues;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPointType;
 import net.mehvahdjukaar.moonlight.api.misc.RegSupplier;
 import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
@@ -15,6 +17,7 @@ import net.mehvahdjukaar.vista_aero.common.antenna.BroadcastAntennaBlockEntity;
 import net.mehvahdjukaar.vista_aero.common.cable.*;
 import net.mehvahdjukaar.vista_aero.common.cassette.CassettePlayerBlock;
 import net.mehvahdjukaar.vista_aero.common.cassette.CassettePlayerBlockEntity;
+import net.mehvahdjukaar.vista_aero.common.cassette.VistaAeroPointType;
 import net.mehvahdjukaar.vista_aero.common.projector.ProjectorValueSettingsInputHandler;
 import net.mehvahdjukaar.vista_aero.common.radar.RadarBlock;
 import net.mehvahdjukaar.vista_aero.common.radar.RadarBlockEntity;
@@ -167,6 +170,9 @@ public class VistaAero {
                 return dt;
             }, CreateRegistries.DISPLAY_TARGET);
 
+    public static final Supplier<ArmInteractionPointType> ARM_POINT_TYPE =
+            RegHelper.register(res("video_equipment"), VistaAeroPointType::new, CreateRegistries.ARM_INTERACTION_POINT_TYPE);
+
     private static final ResourceKey<CreativeModeTab> VISTA_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB,
             ResourceLocation.fromNamespaceAndPath("vista", "vista"));
 
@@ -174,6 +180,7 @@ public class VistaAero {
         VistaAeroConfigs.init();
         ModNetwork.init();
 
+        PlatHelper.addCommonSetup(VistaAero::setup);
         RegHelper.addItemsToTabsRegistration(VistaAero::addItemsToTabs);
 
         VistaApi.registerFeedViewers(TabletItem::getFeedViewers);
@@ -185,10 +192,14 @@ public class VistaAero {
         }
     }
 
+    private static void setup() {
+        BlockStressValues.IMPACTS.register(RADAR.get(), () -> 4);
+    }
+
     private static void addItemsToTabs(RegHelper.ItemToTabEvent event) {
         event.addAfter(VISTA_TAB, i -> i.is(VistaMod.TV.get().asItem()), CASSETTE_PLAYER.get());
         event.addBefore(VISTA_TAB, i -> i.is(VistaMod.CRYSTALLINE.get()) || i.is(VistaMod.SOJOURN_MUSIC_DISC.get()),
                 BROADCAST_ANTENNA.get(), VIDEO_CABLE_CONNECTOR.get(), VIDEO_CABLE.get(),
-                VIDEO_SWITCH.get(), HANDHELD_MONITOR.get(), OPTIC_MECHANISM.get(), RESONATOR.get());
+                VIDEO_SWITCH.get(), RADAR.get(), HANDHELD_MONITOR.get(), OPTIC_MECHANISM.get(), RESONATOR.get());
     }
 }

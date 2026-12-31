@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -46,6 +47,19 @@ public class RadarBlock extends KineticBlock implements IBE<RadarBlockEntity> {
     @Override
     public BlockEntityType<? extends RadarBlockEntity> getBlockEntityType() {
         return VistaAero.RADAR_TILE.get();
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof RadarBlockEntity tile) {
+            return tile.getComparatorOutput();
+        }
+        return 0;
     }
 
     @Override

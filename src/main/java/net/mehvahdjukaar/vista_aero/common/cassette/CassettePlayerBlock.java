@@ -1,5 +1,6 @@
 package net.mehvahdjukaar.vista_aero.common.cassette;
 
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import net.mehvahdjukaar.moonlight.api.block.WaterBlock;
 import net.mehvahdjukaar.vista.common.cable.ICableSupport;
 import net.minecraft.core.BlockPos;
@@ -26,7 +27,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-public class CassettePlayerBlock extends WaterBlock implements EntityBlock, ICableSupport {
+public class CassettePlayerBlock extends WaterBlock implements EntityBlock, ICableSupport, IWrenchable {
 
     public static final EnumProperty<AttachFace> ATTACHMENT = BlockStateProperties.ATTACH_FACE;
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;

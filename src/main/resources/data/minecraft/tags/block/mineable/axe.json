@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "vista_aero:cassette_player"
+    "vista_aero:cassette_player",
+    "vista_aero:radar"
   ]
 }

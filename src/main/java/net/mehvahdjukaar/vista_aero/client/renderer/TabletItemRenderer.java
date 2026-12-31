@@ -76,7 +76,9 @@ public class TabletItemRenderer extends CustomRenderedItemModelRenderer {
 
         if (TabletItem.isOn(stack)) {
             drawGlowingBulb(ms, buffer);
-            drawScreen(stack, ms, buffer, pt, light);
+            if (transformType.firstPerson()) {
+                drawScreen(stack, ms, buffer, pt, light);
+            }
         }
 
         TransformStack.of(ms)

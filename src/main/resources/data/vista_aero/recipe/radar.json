@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ARA",
+    " C ",
+    " S "
+  ],
+  "key": {
+    "R": {
+      "item": "vista_aero:resonator"
+    },
+    "A": {
+      "tag": "c:plates/brass"
+    },
+    "C": {
+      "item": "create:brass_casing"
+    },
+    "S": {
+      "item": "create:shaft"
+    }
+  },
+  "result": {
+    "id": "vista_aero:radar"
+  }
+}

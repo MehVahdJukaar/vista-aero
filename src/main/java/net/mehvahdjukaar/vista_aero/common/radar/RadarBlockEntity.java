@@ -41,6 +41,7 @@ public class RadarBlockEntity extends KineticBlockEntity implements IBroadcastSo
     private final List<Vec3> dots = new ArrayList<>();
     private float angle = 0;
     private ScrollOptionBehaviour<RadarTargetMode> targetMode;
+    private int signal = 0;
 
     public RadarBlockEntity(BlockPos pos, BlockState state) {
         super(VistaAero.RADAR_TILE.get(), pos, state);
@@ -69,6 +70,33 @@ public class RadarBlockEntity extends KineticBlockEntity implements IBroadcastSo
         }
     }
 
+    @Override
+    public void lazyTick() {
+        super.lazyTick();
+        if (level.isClientSide) return;
+
+        int newSignal = computeSignal();
+        if (newSignal != signal) {
+            signal = newSignal;
+            setChanged();
+            level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+        }
+    }
+
+    private int computeSignal() {
+        if (getSpeed() == 0) return 0;
+        double closest = Double.MAX_VALUE;
+        for (Vec3 v : findTargets()) {
+            closest = Math.min(closest, v.length());
+        }
+        if (closest == Double.MAX_VALUE) return 0;
+        return Math.max(1, 15 - (int) (closest / RANGE * 15));
+    }
+
+    public int getComparatorOutput() {
+        return signal;
+    }
+
     private void sweepDots(float swept) {
         boolean isPassingNorth = getTurnedAngle(0, angle) < swept;
         if (isPassingNorth) scanEntities();
@@ -83,12 +111,18 @@ public class RadarBlockEntity extends KineticBlockEntity implements IBroadcastSo
 
     private void scanEntities() {
         scanned.clear();
+        scanned.addAll(findTargets());
+    }
+
+    private List<Vec3> findTargets() {
+        List<Vec3> found = new ArrayList<>();
         Vec3 center = Sable.HELPER.projectOutOfSubLevel(level, worldPosition.getCenter());
         for (Entity e : level.getEntities(null, AABB.ofSize(center, RANGE * 2, RANGE * 2, RANGE * 2))) {
             if (targetMode.get().canSee(e)) {
-                scanned.add(e.position().subtract(center));
+                found.add(e.position().subtract(center));
             }
         }
+        return found;
     }
 
     private float getAngleBehindLine(Vec3 dot) {
@@ -143,11 +177,13 @@ public class RadarBlockEntity extends KineticBlockEntity implements IBroadcastSo
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
         tag.putUUID("UUID", myUUID);
+        tag.putInt("Signal", signal);
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
+        this.signal = tag.getInt("Signal");
         if (tag.hasUUID("UUID")) {
             this.myUUID = tag.getUUID("UUID");
         }

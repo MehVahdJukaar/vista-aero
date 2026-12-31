@@ -2,6 +2,7 @@ package net.mehvahdjukaar.vista_aero;
 
 import com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual;
 import com.simibubi.create.foundation.item.ItemDescription;
+import com.simibubi.create.foundation.item.KineticStats;
 import com.simibubi.create.foundation.item.TooltipModifier;
 import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
@@ -73,6 +74,9 @@ public class VistaAeroClient {
 
         Item tablet = VistaAero.HANDHELD_MONITOR.get();
         TooltipModifier.REGISTRY.register(tablet, new ItemDescription.Modifier(tablet, FontHelper.Palette.STANDARD_CREATE));
+
+        Item radar = VistaAero.RADAR.get().asItem();
+        TooltipModifier.REGISTRY.register(radar, KineticStats.create(radar));
 
         SimpleBlockEntityVisualizer.builder(VistaAero.RADAR_TILE.get())
                 .factory(SingleAxisRotatingVisual.of(RADAR_DISH))
