@@ -1,6 +1,7 @@
 package net.mehvahdjukaar.vista_aero.common.antenna;
 
 import com.mojang.serialization.MapCodec;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntityTicker;
 import net.mehvahdjukaar.moonlight.api.util.math.MthUtils;
 import net.mehvahdjukaar.vista.common.cable.ICableNode;
@@ -24,11 +25,13 @@ import org.jetbrains.annotations.Nullable;
 import java.util.EnumMap;
 import java.util.List;
 
-public class BroadcastAntennaBlock extends DirectionalBlock implements EntityBlock, ICableNode, ICableSupport {
+public class BroadcastAntennaBlock extends DirectionalBlock implements EntityBlock, ICableNode, ICableSupport, IWrenchable {
 
     public static final MapCodec<BroadcastAntennaBlock> CODEC = simpleCodec(BroadcastAntennaBlock::new);
     private static final EnumMap<Direction, VoxelShape> SHAPES = MthUtils.getAllRotatedVoxelShapes(Shapes.or(
             Block.box(0, 0, 0, 16, 16, 11), Block.box(6, 6, 11, 10, 10, 16)));
+    private static final EnumMap<Direction, VoxelShape> SUPPORT_SHAPES = MthUtils.getAllRotatedVoxelShapes(Shapes.or(
+            Block.box(0, 0, 0, 16, 16, 11), Block.box(0, 0, 15, 16, 16, 16)));
 
     public BroadcastAntennaBlock(Properties properties) {
         super(properties);
@@ -49,6 +52,11 @@ public class BroadcastAntennaBlock extends DirectionalBlock implements EntityBlo
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPES.get(state.getValue(FACING).getOpposite());
+    }
+
+    @Override
+    protected VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return SUPPORT_SHAPES.get(state.getValue(FACING).getOpposite());
     }
 
     @Override

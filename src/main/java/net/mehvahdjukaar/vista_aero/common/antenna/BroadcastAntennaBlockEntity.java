@@ -14,18 +14,23 @@ import net.mehvahdjukaar.vista_aero.configs.VistaAeroConfigs;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.IronBarsBlock;
-import net.minecraft.world.level.block.LightningRodBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
 
 public class BroadcastAntennaBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+
+    public static final TagKey<Block> RODS = TagKey.create(Registries.BLOCK, VistaAero.res("antenna_rods"));
 
     private static final float PARTICLE_SPEED = 0.08f;
     private static final int STRENGTH_STEPS = 16;
@@ -109,11 +114,22 @@ public class BroadcastAntennaBlockEntity extends SmartBlockEntity implements IHa
         int rods = 0;
         while (rods < MAX_RODS) {
             BlockState above = level.getBlockState(worldPosition.relative(facing, rods + 1));
-            boolean isAlignedRod = above.getBlock() instanceof LightningRodBlock && above.getValue(LightningRodBlock.FACING).getAxis() == facing.getAxis();
-            if (!isAlignedRod && !isBars(above)) break;
+            if (!isRodAlong(above, facing.getAxis()) && !isBars(above)) break;
             rods++;
         }
         return rods;
+    }
+
+    private static boolean isRodAlong(BlockState state, Direction.Axis axis) {
+        if (!state.is(RODS)) {
+            return false;
+        }
+        if (state.hasProperty(BlockStateProperties.FACING)) {
+            return state.getValue(BlockStateProperties.FACING).getAxis() == axis;
+        }
+        //simple radio antennas
+        return !state.hasProperty(BlockStateProperties.AXIS)
+                || state.getValue(BlockStateProperties.AXIS) == axis;
     }
 
     private float getRodsStrength() {
