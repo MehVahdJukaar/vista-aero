@@ -21,6 +21,8 @@ import net.mehvahdjukaar.vista_aero.common.cassette.VistaAeroPointType;
 import net.mehvahdjukaar.vista_aero.common.projector.ProjectorValueSettingsInputHandler;
 import net.mehvahdjukaar.vista_aero.common.radar.RadarBlock;
 import net.mehvahdjukaar.vista_aero.common.radar.RadarBlockEntity;
+import net.mehvahdjukaar.vista_aero.common.rift.RiftBlock;
+import net.mehvahdjukaar.vista_aero.common.rift.RiftBlockEntity;
 import net.mehvahdjukaar.vista_aero.common.tablet.TabletItem;
 import net.mehvahdjukaar.vista_aero.common.tablet.TabletSignals;
 import net.mehvahdjukaar.vista_aero.common.tv.DisplayTextContent;
@@ -157,6 +159,18 @@ public class VistaAero {
     public static final Supplier<BlockEntityType<RadarBlockEntity>> RADAR_TILE =
             RegHelper.registerBlockEntityType(res("radar"),
                     RadarBlockEntity::new, RADAR);
+
+    public static final Supplier<Block> RIFT = RegHelper.registerBlock(res("rift"),
+            () -> new RiftBlock(Block.Properties.of()
+                    .sound(SoundType.SLIME_BLOCK)
+                    .mapColor(MapColor.NONE)
+                    .noCollission()
+                    .noLootTable()
+                    .strength(0.5f)));
+
+    public static final Supplier<BlockEntityType<RiftBlockEntity>> RIFT_TILE =
+            RegHelper.registerBlockEntityType(res("rift"),
+                    RiftBlockEntity::new, RIFT);
 
     public static final Supplier<MapCodec<? extends VideoContent>> DISPLAY_TEXT_CONTENT =
             RegHelper.register(res("display_text"),

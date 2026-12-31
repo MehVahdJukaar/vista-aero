@@ -26,6 +26,7 @@ import net.mehvahdjukaar.vista_aero.client.ponder.VistaAeroPonderPlugin;
 import net.mehvahdjukaar.vista_aero.client.projector.ProjectorScrollValueRenderer;
 import net.mehvahdjukaar.vista_aero.client.projector.ProjectorValueSettingsClient;
 import net.mehvahdjukaar.vista_aero.client.renderer.*;
+import net.mehvahdjukaar.vista_aero.client.rift.RiftRenderer;
 import net.mehvahdjukaar.vista_aero.client.video_source.DisplayTextVideoSource;
 import net.mehvahdjukaar.vista_aero.common.cassette.CassettePlayerBlockEntity;
 import net.mehvahdjukaar.vista_aero.common.tv.DisplayTextContent;
@@ -98,6 +99,7 @@ public class VistaAeroClient {
         event.register(VistaAero.VIDEO_SWITCH_TILE.get(), VideoCableRenderer::new);
         event.register(VistaAero.BROADCAST_ANTENNA_TILE.get(), BroadcastAntennaRenderer::new);
         event.register(VistaAero.RADAR_TILE.get(), RadarRenderer::new);
+        event.register(VistaAero.RIFT_TILE.get(), RiftRenderer::new);
         if (CompatHandler.SUPPLEMENTARIES) SuppCompatClient.registerBlockEntityRenderers(event);
     }
 
