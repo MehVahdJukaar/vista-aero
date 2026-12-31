@@ -4,7 +4,7 @@
   "textures": {
     "gearbox": "create:block/brass_gearbox",
     "arm": "create:block/mechanical_arm",
-    "brass": "create:block/brass_block",
+    "brass": "vista_aero:block/radar_base_top",
     "particle": "create:block/brass_casing"
   },
   "elements": [

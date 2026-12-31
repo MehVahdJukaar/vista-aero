@@ -21,6 +21,7 @@ public class VistaAeroIcons extends AllIcons {
     public static final VistaAeroIcons RADAR_ALL = new VistaAeroIcons(0, 0);
     public static final VistaAeroIcons RADAR_HOSTILE = new VistaAeroIcons(1, 0);
     public static final VistaAeroIcons RADAR_PASSIVE = new VistaAeroIcons(2, 0);
+    public static final VistaAeroIcons RADAR_PLAYERS = new VistaAeroIcons(3, 0);
 
     private final int iconX;
     private final int iconY;
