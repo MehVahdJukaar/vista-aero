@@ -1,5 +1,6 @@
 package net.mehvahdjukaar.vista_aero;
 
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.KineticStats;
@@ -9,6 +10,7 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
 import net.createmod.catnip.lang.FontHelper;
 import net.createmod.ponder.foundation.PonderIndex;
+import net.mehvahdjukaar.moonlight.api.client.CoreShaderContainer;
 import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
 import net.mehvahdjukaar.vista.VistaMod;
 import net.mehvahdjukaar.vista.VistaModClient;
@@ -31,6 +33,7 @@ import net.mehvahdjukaar.vista_aero.client.video_source.DisplayTextVideoSource;
 import net.mehvahdjukaar.vista_aero.common.cassette.CassettePlayerBlockEntity;
 import net.mehvahdjukaar.vista_aero.common.tv.DisplayTextContent;
 import net.mehvahdjukaar.vista_aero.integration.supplementaries.SuppCompatClient;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -38,6 +41,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -48,9 +52,12 @@ public class VistaAeroClient {
     public static final PartialModel RADAR_DISH = PartialModel.of(VistaAero.res("block/radar_dish"));
     public static final PartialModel SPEAKER_DIAPHRAGM = PartialModel.of(VistaAero.res("block/speaker_diaphragm"));
 
+    public static final CoreShaderContainer RIFT_SHADER = new CoreShaderContainer(GameRenderer::getPositionTexColorShader);
+
     public static void init() {
         NeoForge.EVENT_BUS.addListener(VistaAeroClient::onClientTickPost);
         NeoForge.EVENT_BUS.addListener(VistaAeroClient::onClientTickPre);
+        NeoForge.EVENT_BUS.addListener(VistaAeroClient::onClickInput);
 
         VistaClientApi.registerLens(new ThermalLens());
         VistaClientApi.registerLens(new NightVisionLens());
@@ -59,6 +66,7 @@ public class VistaAeroClient {
         VistaClientApi.registerVideoSource(DisplayTextContent.class, DisplayTextVideoSource::new);
 
         ClientHelper.addBlockEntityRenderersRegistration(VistaAeroClient::registerBlockEntityRenderers);
+        ClientHelper.addShaderRegistration(VistaAeroClient::registerShaders);
         ClientHelper.addParticleRegistration(VistaAeroClient::registerParticles);
         ClientHelper.addModelLayerRegistration(VistaAeroClient::registerModelLayers);
         ClientHelper.addItemRenderersRegistration(VistaAeroClient::registerItemRenderers);
@@ -94,6 +102,13 @@ public class VistaAeroClient {
         TabletClientHandler.tick();
     }
 
+    private static void onClickInput(InputEvent.InteractionKeyMappingTriggered event) {
+        if (event.isAttack() && TabletClientHandler.onPlayerAttack()) {
+            event.setCanceled(true);
+            event.setSwingHand(false);
+        }
+    }
+
     private static void registerBlockEntityRenderers(ClientHelper.BlockEntityRendererEvent event) {
         event.register(VistaAero.VIDEO_CABLE_CONNECTOR_TILE.get(), VideoCableRenderer::new);
         event.register(VistaAero.VIDEO_SWITCH_TILE.get(), VideoCableRenderer::new);
@@ -101,6 +116,10 @@ public class VistaAeroClient {
         event.register(VistaAero.RADAR_TILE.get(), RadarRenderer::new);
         event.register(VistaAero.RIFT_TILE.get(), RiftRenderer::new);
         if (CompatHandler.SUPPLEMENTARIES) SuppCompatClient.registerBlockEntityRenderers(event);
+    }
+
+    private static void registerShaders(ClientHelper.ShaderEvent event) {
+        event.register(VistaAero.res("rift"), DefaultVertexFormat.POSITION_TEX_COLOR, RIFT_SHADER);
     }
 
     private static void registerParticles(ClientHelper.ParticleEvent event) {

@@ -3,10 +3,10 @@ package net.mehvahdjukaar.vista_aero.client;
 import net.createmod.catnip.animation.LerpedFloat;
 import net.createmod.catnip.animation.LerpedFloat.Chaser;
 import net.mehvahdjukaar.moonlight.api.platform.network.NetworkHelper;
+import net.mehvahdjukaar.vista.client.ClickTracker;
 import net.mehvahdjukaar.vista_aero.VistaAero;
 import net.mehvahdjukaar.vista_aero.common.tablet.TabletItem;
 import net.mehvahdjukaar.vista_aero.network.ServerBoundTurnTabletDialPacket;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
@@ -17,6 +17,7 @@ public class TabletClientHandler {
 
     private static final LerpedFloat equipProgress = LerpedFloat.linear().startWithValue(0);
     private static final LerpedFloat dial = LerpedFloat.angular().startWithValue(0);
+    private static final ClickTracker ATTACK_CLICK = new ClickTracker(1);
     @Nullable
     private static TabletScreen heldScreen = null;
 
@@ -51,11 +52,7 @@ public class TabletClientHandler {
             updateAudio(null);
             return;
         }
-        InteractionHand hand = InteractionHand.MAIN_HAND;
-        if (!player.getMainHandItem().is(VistaAero.HANDHELD_MONITOR.get())) {
-            hand = InteractionHand.OFF_HAND;
-        }
-        ItemStack stack = player.getItemInHand(hand);
+        ItemStack stack = player.getItemInHand(getTabletHand(player));
         updateAudio(TabletScreen.get(stack));
         boolean active = TabletItem.isOn(stack);
         equipProgress.chase(active ? 1 : 0, 0.2f, Chaser.EXP);
@@ -63,14 +60,27 @@ public class TabletClientHandler {
 
         dial.chase(getDialTarget(stack), 0.4f, Chaser.EXP);
         dial.tickChaser();
+    }
 
-        if (active) {
-            KeyMapping attack = mc.options.keyAttack;
-            while (attack.consumeClick()) {
-                NetworkHelper.sendToServer(new ServerBoundTurnTabletDialPacket(hand));
-            }
-            attack.setDown(false);
+    public static boolean onPlayerAttack() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        InteractionHand hand = getTabletHand(player);
+        ItemStack stack = player.getItemInHand(hand);
+        if (!stack.is(VistaAero.HANDHELD_MONITOR.get()) || !TabletItem.isOn(stack)) {
+            return false;
         }
+
+        if (ATTACK_CLICK.isNewClick()) {
+            NetworkHelper.sendToServer(new ServerBoundTurnTabletDialPacket(hand));
+        }
+        return true;
+    }
+
+    private static InteractionHand getTabletHand(LocalPlayer player) {
+        if (player.getMainHandItem().is(VistaAero.HANDHELD_MONITOR.get())) {
+            return InteractionHand.MAIN_HAND;
+        }
+        return InteractionHand.OFF_HAND;
     }
 
     private static void updateAudio(@Nullable TabletScreen screen) {

@@ -2,8 +2,8 @@ package net.mehvahdjukaar.vista_aero.client.rift;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import net.mehvahdjukaar.vista_aero.VistaAeroClient;
 import net.minecraft.Util;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 
@@ -11,7 +11,7 @@ import java.util.function.Function;
 
 public class RiftRenderTypes extends RenderType {
 
-    private static final ShaderStateShard RIFT_SHADER_STATE = new ShaderStateShard(GameRenderer::getPositionTexColorShader);
+    private static final ShaderStateShard RIFT_SHADER_STATE = new ShaderStateShard(VistaAeroClient.RIFT_SHADER);
 
     private RiftRenderTypes(String name, VertexFormat format, VertexFormat.Mode mode, int bufferSize, boolean affectsCrumbling,
                             boolean sortOnUpload, Runnable setupState, Runnable clearState) {
